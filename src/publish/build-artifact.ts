@@ -83,6 +83,13 @@ export interface ArtifactWork {
   parentWorkId: string | null;
   parentConfidence: number | null;
   /**
+   * The weakest confidence among the merge decisions that hold this work's
+   * members together: the reviewed group confidence for curated merges, the
+   * dedup pair score for automatic ones. `null` when the work has a single
+   * member. Consumers may flag values below 0.85 for review.
+   */
+  mergeConfidence: number | null;
+  /**
    * The one duration published for the work, `null` when no member names one.
    * Always paired with `durationSource`; consumers must never treat a number
    * without a source as measured.
@@ -406,6 +413,7 @@ export function buildPublishedArtifact(params: {
         translationId: work.translationId,
         parentWorkId: work.parentWorkId,
         parentConfidence: work.parentConfidence,
+        mergeConfidence: work.mergeConfidence,
         durationMinutes: duration?.minutes ?? null,
         durationSource: duration?.source ?? null,
         sources: members.map(toArtifactSource),

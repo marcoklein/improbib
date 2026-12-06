@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "path";
-import { applyDedupOverrides, loadOverrides } from "./graph/overrides";
-import type { Override } from "./graph/overrides";
+import { applyDedupOverrides, loadOverrides } from "./normalize/review-overrides";
+import type { Override } from "./normalize/review-overrides";
 import type { NormalizedElement } from "./normalize/normalized-schema";
 import { buildPublishedArtifact } from "./publish/build-artifact";
 import type { ArtifactSkill, ArtifactWork } from "./publish/build-artifact";
@@ -302,7 +302,7 @@ export async function assemble() {
 
   if (withWorkNormalizations.length > 0) {
     const overrides = await loadOverrides(
-      path.join(process.cwd(), "graph-overrides.json")
+      path.join(process.cwd(), "review-overrides.json")
     );
     const { elements: overriddenElements } = applyDedupOverrides(
       withWorkNormalizations,

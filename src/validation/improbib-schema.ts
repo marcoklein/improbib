@@ -127,6 +127,13 @@ export const artifactWorkSchema = z.object({
   parentWorkId: z.string().nullable(),
   parentConfidence: z.number().nullable(),
   /**
+   * The weakest confidence among the merge decisions that hold this work's
+   * members together: the reviewed group confidence for curated merges, the
+   * dedup pair score for automatic ones. `null` when the work has a single
+   * member — nothing was merged. Values below 0.85 deserve review.
+   */
+  mergeConfidence: z.number().min(0).max(1).nullable(),
+  /**
    * The work's one duration and its provenance. `stated` means a source named
    * the number; `inferred` means the extraction guessed it. Both are `null`
    * together when no member names a duration. Always present since this field

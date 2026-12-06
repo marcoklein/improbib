@@ -1,5 +1,11 @@
 # Plan 0003: Application Layer — From User Intentions to Graph Queries
 
+> **Note (2026-12)**: The application layer described in this plan was **removed from
+> improbib** ([ADR-0018](../adrs/0018-app-layer-removal.md)). This plan and the code it
+> specifies are historical. The application lives in impromat, which consumes
+> `GET /improbib.json` via its improbib-importer. This document is kept as the record of
+> how the app was originally built and why the planner heuristics looked as they did.
+
 > **Note**: The workshop search / theme expansion components in this plan have been revised
 > by [Plan 0004](./0004-workshop-search.md). `theme.ts` is deleted. `POST /api/themes/expand`
 > is replaced by `POST /api/search`. `suitable-for.ts` applies duration/energy defaults.

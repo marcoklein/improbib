@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.classless.min.css">
-<title>Improbib — Improv Knowledge Graph</title>
+<title>Improbib — Improv Element Library</title>
 </head>
 <body>
 
@@ -17,7 +17,6 @@
     <ul>
       <li><a href="/" aria-current="page">Home</a></li>
       <li><a href="/status.html">Status</a></li>
-      <li><a href="/graph.html">Graph</a></li>
     </ul>
   </nav>
 </header>
@@ -25,13 +24,13 @@
 <main>
   <hgroup>
     <h1>Improbib</h1>
-    <p>A knowledge graph of improvisational theatre, derived from open web sources.</p>
+    <p>A curated element library for improvisational theatre, derived from open web sources.</p>
   </hgroup>
 
   <p>
     Improbib scrapes improv game databases, uses LLMs to extract structured
-    game mechanics, skills, and how-to-play steps, then builds a cross-source,
-    multilingual knowledge graph connecting elements, mechanics, skills, tags, and sources.
+    game mechanics, skills, and how-to-play steps, then publishes one clean,
+    cross-source, multilingual artifact: <code>improbib.json</code>.
   </p>
 
   <section>
@@ -42,6 +41,10 @@
         <data id="s-elements" style="font-size:1.5rem;font-weight:700">—</data>
       </article>
       <article style="text-align:center">
+        <h4 style="margin-bottom:0">Works</h4>
+        <data id="s-works" style="font-size:1.5rem;font-weight:700">—</data>
+      </article>
+      <article style="text-align:center">
         <h4 style="margin-bottom:0">Mechanics</h4>
         <data id="s-mechanics" style="font-size:1.5rem;font-weight:700">—</data>
       </article>
@@ -50,39 +53,33 @@
         <data id="s-skills" style="font-size:1.5rem;font-weight:700">—</data>
       </article>
       <article style="text-align:center">
-        <h4 style="margin-bottom:0">Edges</h4>
-        <data id="s-edges" style="font-size:1.5rem;font-weight:700">—</data>
-      </article>
-      <article style="text-align:center">
         <h4 style="margin-bottom:0">Sources</h4>
         <data id="s-sources" style="font-size:1.5rem;font-weight:700">—</data>
       </article>
     </div>
+    <p style="text-align:center">
+      <a href="/improbib.json">Download improbib.json</a>
+    </p>
   </section>
-
-  <p style="text-align:center;margin-top:2rem">
-    <a href="/graph.html" role="button">Explore the Knowledge Graph</a>
-  </p>
 
   <hr>
   <footer>
     <small>
-      Sources: <a href="https://improwiki.com">improwiki.com</a>,
-      <a href="https://learnimprov.com">learnimprov.com</a>,
-      <a href="https://improwiki.com/en/irc-wiki">IRC Wiki</a>.
-      Data licensed CC-BY-SA-3.0-DE.
+      Sources: <a href="https://improwiki.com">improwiki.com</a> (CC BY-SA 3.0 DE),
+      <a href="https://learnimprov.com">learnimprov.com</a> (CC BY-SA 4.0).
+      Every element carries its own license, source URL, and attribution.
       <a href="https://github.com/marcoklein/improbib">GitHub</a>
     </small>
   </footer>
 </main>
 
 <script>
-fetch('/graph.json').then(function(r){return r.json()}).then(function(d){
-  document.getElementById('s-elements').textContent = d.meta.sourceElementCount + ' + ' + d.meta.canonicalElementCount;
-  document.getElementById('s-mechanics').textContent = d.meta.mechanicCount;
-  document.getElementById('s-skills').textContent = d.meta.skillCount;
-  document.getElementById('s-edges').textContent = d.meta.edgeCount;
-  document.getElementById('s-sources').textContent = d.meta.sourceCount;
+fetch('/stats').then(function(r){return r.json()}).then(function(d){
+  document.getElementById('s-elements').textContent = d.elementCount;
+  document.getElementById('s-works').textContent = d.workCount;
+  document.getElementById('s-mechanics').textContent = d.mechanicCount;
+  document.getElementById('s-skills').textContent = d.skillCount;
+  document.getElementById('s-sources').textContent = d.sourceCount;
 }).catch(function(){});
 </script>
 

@@ -24,6 +24,14 @@ export interface PublishedWork {
   translationId: string | null;
   parentWorkId: string | null;
   parentConfidence: number | null;
+  /**
+   * The weakest confidence among the merge decisions that hold this work's
+   * members together: the reviewed group confidence for curated merges, the
+   * dedup pair score for automatic ones. `null` when nothing was merged
+   * (single member). Weakest-link semantics: a chain A–B–C is as strong as
+   * its weakest pair.
+   */
+  mergeConfidence: number | null;
   variations: PublishedVariation[];
 }
 
@@ -182,7 +190,7 @@ function buildSameLanguageClusters(
   // work even when their dedup confidence would keep them apart. The language
   // guard is still applied, so a bad entry cannot collapse a DE/EN pair.
   for (const group of mergeGroups) {
-    const members = group
+    const members = group.ids
       .map((id) => byId.get(id))
       .filter((element): element is NormalizedElement => Boolean(element));
     const first = members[0];
@@ -427,7 +435,7 @@ export function buildWorks(
   options?: {
     minConfidence?: number;
     /**
-     * Extra parent links from `graph-overrides.json` (element level). Mapped to
+     * Extra parent links from `review-overrides.json` (element level). Mapped to
      * works after clustering.
      */
     parentLinks?: { childElementId: string; parentElementId: string }[];
@@ -435,7 +443,7 @@ export function buildWorks(
      * Reviewed work merges from `work-merges.json`. Every group becomes one
      * work, independent of the `relatedIdentifiers` confidence.
      */
-    mergeGroups?: string[][];
+    mergeGroups?: { ids: string[]; confidence?: number }[];
   }
 ): PublishedWork[] {
   const minConfidence = options?.minConfidence ?? MIN_CLUSTER_CONFIDENCE;
@@ -458,6 +466,35 @@ export function buildWorks(
     const id = buildWorkId(languageCode, memberIds);
     const canonical = pickCanonicalMember(cluster);
 
+    // The work's merge confidence is the weakest link among the decisions
+    // that hold the cluster together: curated group confidences and the
+    // pairwise dedup scores between members. A single-member work merged
+    // nothing, so it carries `null`.
+    const memberSet = new Set(memberIds);
+    const pairConfidences: number[] = [];
+    for (const group of options?.mergeGroups ?? []) {
+      const inCluster = group.ids.filter((mergedId) =>
+        memberSet.has(mergedId)
+      );
+      if (inCluster.length > 1) pairConfidences.push(group.confidence ?? 1);
+    }
+    for (const member of cluster) {
+      for (const relation of member.relatedIdentifiers) {
+        if (
+          relation.identifier !== member.identifier &&
+          memberSet.has(relation.identifier)
+        ) {
+          pairConfidences.push(relation.confidence ?? 0);
+        }
+      }
+    }
+    const mergeConfidence =
+      cluster.length > 1
+        ? pairConfidences.length > 0
+          ? Math.min(...pairConfidences)
+          : 1
+        : null;
+
     for (const member of cluster) elementToWork.set(member.identifier, id);
 
     works.push({
@@ -468,6 +505,7 @@ export function buildWorks(
       translationId: null,
       parentWorkId: null,
       parentConfidence: null,
+      mergeConfidence,
       variations: dedupeVariations(cluster, id),
       name: canonical.name,
       memberNames: [...new Set(cluster.map((member) => member.name))],

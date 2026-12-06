@@ -36,6 +36,8 @@ interface WorkMergeEntry {
   ids: string[];
   names?: string[];
   languageCode: "de" | "en";
+  /** The reviewed match strength, carried into the work's `mergeConfidence`. */
+  confidence?: number;
 }
 
 interface WorkMergesFile {
@@ -95,9 +97,14 @@ async function loadWorkMerges(): Promise<WorkMergesFile> {
  * their extraction, so normalizing them twice would only produce a second
  * walkthrough that is immediately overwritten.
  */
-export async function loadWorkMergeGroups(): Promise<string[][]> {
+export async function loadWorkMergeGroups(): Promise<
+  { ids: string[]; confidence?: number }[]
+> {
   const file = await loadWorkMerges();
-  return file.merges.map((merge) => merge.ids);
+  return file.merges.map((merge) => ({
+    ids: merge.ids,
+    confidence: merge.confidence,
+  }));
 }
 
 async function loadRawIndex(): Promise<Map<string, RawSourceElement>> {
