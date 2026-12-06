@@ -62,7 +62,6 @@ const SOURCES = [
 const normalizedWorks = readJson(join("output", "normalized-works.json"));
 const workMerges = readJson("work-merges.json");
 const artifact = readJson(join("output", "improbib.json"));
-const graph = readJson(join("output", "graph.json"));
 
 const works: any[] = Array.isArray(normalizedWorks.works)
   ? normalizedWorks.works
@@ -479,40 +478,56 @@ const gate8 = {
 };
 
 // ---------------------------------------------------------------------------
-// 9. graph
+// 9. merges
 // ---------------------------------------------------------------------------
 
-const nodes: any[] = Array.isArray(graph.nodes) ? graph.nodes : [];
-const edges: any[] = Array.isArray(graph.edges) ? graph.edges : [];
-const nodeIds = new Set(nodes.map((node) => node.id));
-const invalidEdges = edges.filter(
-  (edge) => !nodeIds.has(edge.from) || !nodeIds.has(edge.to)
-).length;
-const graphCountsMatch =
-  graph.meta?.nodeCount === nodes.length && graph.meta?.edgeCount === edges.length;
+/**
+ * Every multi-member work must publish the weakest confidence of the merge
+ * decisions that hold it together, and a confidence outside 0–1 would be a
+ * broken contract for consumers that flag weak merges. The distribution
+ * makes quality drift visible: a growing "below 0.85" bin means the dedup
+ * stage needs human review (`bun run src/review.ts --clusters`).
+ */
+const mergedWorks = artifactWorks.filter(
+  (work) => Array.isArray(work.memberIds) && work.memberIds.length > 1
+);
+const mergedWorksWithoutConfidence = mergedWorks.filter(
+  (work) => typeof work.mergeConfidence !== "number"
+);
+const invalidMergeConfidences = mergedWorks.filter(
+  (work) =>
+    typeof work.mergeConfidence === "number" &&
+    (work.mergeConfidence < 0 || work.mergeConfidence > 1)
+);
+const singleWorksWithConfidence = artifactWorks.filter(
+  (work) =>
+    Array.isArray(work.memberIds) &&
+    work.memberIds.length === 1 &&
+    typeof work.mergeConfidence === "number"
+);
+
+const mergeConfidenceDistribution = countBy(
+  mergedWorks.filter((work) => typeof work.mergeConfidence === "number"),
+  (work) =>
+    work.mergeConfidence >= 0.95
+      ? "0.95-1.0"
+      : work.mergeConfidence >= 0.85
+        ? "0.85-0.94"
+        : "below 0.85",
+  ["below 0.85", "0.85-0.94", "0.95-1.0"]
+);
 
 const gate9 = {
-  pass: invalidEdges === 0 && graphCountsMatch,
-  nodes: nodes.length,
-  edges: edges.length,
-  nodeTypes: countBy(nodes, (node) => node.type, [
-    "Element",
-    "Mechanic",
-    "Skill",
-    "Tag",
-    "Source",
-    "Requirement",
-  ]),
-  edgeTypes: countBy(edges, (edge) => edge.type, [
-    "sourcedFrom",
-    "translationOf",
-    "canonicalOf",
-    "hasMechanic",
-    "trainsSkill",
-    "hasTag",
-    "requires",
-    "buildsOn",
-  ]),
+  pass:
+    mergedWorksWithoutConfidence.length === 0 &&
+    invalidMergeConfidences.length === 0 &&
+    singleWorksWithConfidence.length === 0,
+  mergedWorkCount: mergedWorks.length,
+  workCount: artifactWorks.length,
+  mergedWorksWithoutConfidence: mergedWorksWithoutConfidence.length,
+  invalidMergeConfidences: invalidMergeConfidences.length,
+  singleWorksWithConfidence: singleWorksWithConfidence.length,
+  distribution: mergeConfidenceDistribution,
 };
 
 // ---------------------------------------------------------------------------
@@ -571,7 +586,7 @@ const report = {
     "6_languages": gate6,
     "7_artifact": gate7,
     "8_duplicate_hashes": gate8,
-    "9_graph": gate9,
+    "9_merges": gate9,
     "10_normalized": gate10,
   },
 };

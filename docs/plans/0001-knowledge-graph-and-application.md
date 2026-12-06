@@ -206,6 +206,12 @@ The application is a separate concern. It could be a CLI tool, a static site, or
 
 P1–P3 implemented. P4–P6 detailed in [Plan 0003](./0003-application-layer.md). Workshop search revised by [Plan 0004](./0004-workshop-search.md).
 
+> **Note (2026-12)**: P4–P6 (the application layer) was removed again by
+> [ADR-0018](../adrs/0018-app-layer-removal.md) — impromat is the application.
+> The P2 graph derivation was subsequently removed by
+> [ADR-0019](../adrs/0019-one-artifact.md): `improbib.json` is the single
+> published artifact and carries the merge confidence directly.
+
 ## Data Dependency Graph
 
 ```

@@ -17,14 +17,13 @@ bun run src/normalize/normalize.ts            # run normalization (Stage 1: LLM 
 bun run src/normalize/normalize.ts --works    # one extraction per reviewed work merge (add --dry-run to preview)
 bun run src/normalize/normalize.ts --vocabulary  # run vocabulary canonicalization (Stage 3: deterministic clustering)
 bun run src/normalize/normalize.ts --dedup        # run cross-source dedup (Stage 4: deterministic + LLM matching)
-bun run src/normalize/normalize.ts --graph        # derive knowledge graph from normalized + vocabulary + dedup
 bun run src/works-test.ts "<name>"           # one extraction from all sources of a work (LLM)
-bun run src/review.ts --clusters               # review dedup clusters (sorted by weakest confidence)
-bun run src/review.ts --hubs                   # show top skill/mechanic/tag hubs by degree
+bun run src/review.ts --clusters               # review merged works (sorted by weakest merge confidence)
+bun run src/review.ts --hubs                   # show top skill/mechanic/tag hubs by element count
 bun run src/review.ts --element <name-or-id>   # show full element details
-bun run src/review.ts --random <N>             # show N random canonical elements
+bun run src/review.ts --random <N>             # show N random works with content
 bun test                   # run tests (bun:test)
-bun run gate               # run the nine quality gates, write output/run-report.json
+bun run gate               # run the ten quality gates, write output/run-report.json
 ```
 
 ### Normalization environment
@@ -58,7 +57,7 @@ bun run src/normalize/normalize.ts
 6. languages — no work contradicts or mixes member languages
 7. artifact — element/work counts, every work has sources and a license, merged groups map to exactly one work, work fit (kind present, no roles on non-playable kinds, no glossary work with show, every duration carries its source, and a `stated` duration is backed by the source text)
 8. duplicate hashes — duplicate normalized content hashes match the reviewed merge groups
-9. graph — node/edge counts and every edge endpoint exists
+9. merges — every multi-member work publishes a valid `mergeConfidence`, single-member works publish none
 10. normalized — at least 99 % of elements have a normalized block
 
 The command exits non-zero when any gate fails. The report shape and numbers are the deployment contract; keep them stable when changing the gates.
@@ -70,19 +69,19 @@ The command exits non-zero when any gate fails. The report shape and numbers are
 - Scraper pipeline in `src/scrape-improwiki.ts` scrapes improwiki.com, follows translation links, processes HTML→Markdown, and writes output
 - `src/publish/` is the published model: `build-works.ts` aggregates source elements into language-homogeneous works (canonical member, translation group, variant links) and `build-artifact.ts` joins them with normalized content
 - `src/publish/work-fit.ts` derives `kind` (format/game/exercise/collection/concept/audienceQuestion) and `roles` (warmup/show, strong/inferred) from tags and the page body; only playable kinds may carry roles (ADR-0016). It also owns the work's one duration and its `durationSource`
-- `src/publish/duration-evidence.ts` decides whether a work's number is `stated` (a source sentence names it) or `inferred` (the model guessed it); only `stated` may drive strict time fitting. The same check labels graph nodes, so the planner sees the flag
+- `src/publish/duration-evidence.ts` decides whether a work's number is `stated` (a source sentence names it) or `inferred` (the model guessed it); only `stated` may drive strict time fitting
 - `src/assemble.ts` writes `output/improbib.json` (schemaVersion 2: `elements` + `works` + `collections`)
 - The artifact ships the skill vocabulary as top-level `skills[]` (`id`, `de`, `en`, `definitionDe`, `definitionEn`), sourced from `src/normalize/skills.ts`
+- `src/serve.ts` is a minimal artifact host and pipeline runner (daily 04:00 UTC chain, ADR-0010): it serves the output files plus manual pipeline triggers. The application layer (query API, search, workshop planner, element/graph UIs) was removed — impromat is the application and consumes only `GET /improbib.json`
 - `src/split/` detects pages that describe several independent games: LLM audit, deterministic guards for version/category headings, children in `output/splits/*.json`, normalized children in `output/normalized-splits/*.json` (ADR-0015)
 - Collection pages are removed from `elements`; the top-level `collections[]` keeps `id`, `name`, `url` and `childIds`
 - Normalization layer in `src/normalize/` — 3-stage pipeline (LLM extraction, vocabulary canonicalization, cross-source dedup) per ADR-0008, ADR-0009, ADR-0011.
 - Cross-source dedup in `src/normalize/element-dedup.ts` — deterministic (name + mechanic overlap + curated thesaurus) then LLM matching, runs after vocabulary canonicalization.
 - Work matching before extraction in `src/normalize/work-matching.ts` (deterministic title groups, 0.6–0.85 goes to review) and `src/works-review.ts` (LLM decision per review group). The reviewed result is committed in `work-merges.json`; the merged extraction prompt lives in `src/normalize/llm-client.ts` (`normalizeWork`).
 - `src/normalize/normalize-works.ts` turns the reviewed merges into units, extracts one normalization per work into `output/normalized-works.json` (cached), and assembly copies it onto every member while `buildWorks` uses the same groups.
-- Graph derivation in `src/graph/` — deterministic graph from normalized + vocabulary + dedup: nodes (Element with canonical: true/false, Mechanic, Skill, Tag, Source) and edges (hasMechanic, trainsSkill, hasTag, sourcedFrom, translationOf, canonicalOf).
-- `canonicalOf` edges include `confidence` (0–1) derived from dedup matching scores. Lower confidence flags weaker matches for human review.
-- Graph overrides in `src/graph/overrides.ts` — human-curated corrections (reject_match, add_match, remove_edge, add_edge) applied during graph derivation. Stored in `graph-overrides.json`.
-- Review workflow via `src/review.ts` — see `.opencode/skills/review-graph/SKILL.md` for the full QA workflow. Always review against the production graph.
+- Works carry `mergeConfidence` (`src/publish/build-works.ts`): the weakest confidence among the merge decisions that hold the members together — the reviewed group confidence for curated merges, the dedup pair score for automatic ones. `null` on single-member works; values below 0.85 deserve review via `bun run src/review.ts --clusters`.
+- Review overrides in `src/normalize/review-overrides.ts` — human corrections to machine merges (`reject_match`, `add_match`, `add_variationOf`), stored in `review-overrides.json`, applied at assembly time. Stale ones (content hash changed) are skipped and reported.
+- Review workflow via `src/review.ts` — `--clusters` (weak merges), `--hubs` (over-connected mechanics/skills/tags), `--element` (single element audit), `--random` (spot checks). Always review against the production artifact (`GET /improbib.json`), not the local checkout.
 - Zod schema: `src/validation/improbib-schema.ts` — output array must be 400–3000 elements
 - Tag vocabulary: `src/scraping/shared/tag-translations.ts` — canonical concepts with `axis`; unknown labels are reported in `meta.untranslatedTags`, never emitted as tag ids (ADR-0012)
 - Published model: work / translation group / variant links, confidence threshold 0.85 (ADR-0013)
@@ -91,11 +90,11 @@ The command exits non-zero when any gate fails. The report shape and numbers are
 
 ## Data access
 
-- Always fetch scraped and normalized artifacts from the deployed server at `https://improbib.host.impromat.app:5000/` rather than reading local `output/` files.
+- Always fetch scraped and normalized artifacts from the deployed server at `https://improbib.host.impromat.app/` rather than reading local `output/` files.
 - Raw sources: `GET /raw/{source}.json`
 - Normalized sources: `GET /normalized/{source}.json`
 - Vocabulary: `GET /vocabulary.json`
-- Knowledge graph: `GET /graph.json`
+- Artifact stats: `GET /stats` — element/work/mechanic/skill counts over the published artifact
 - Status/metadata: `GET /`
 
 ## Key details

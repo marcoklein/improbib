@@ -621,13 +621,6 @@ export async function dedupElementsStage(): Promise<void> {
   await dedupElements();
 }
 
-export async function deriveGraphStage(): Promise<void> {
-  console.log("=== GRAPH DERIVATION ===\n");
-  const { writeGraph } = await import("../graph/derive");
-  await writeGraph();
-  console.log("\n=== Graph derivation complete ===");
-}
-
 // Allow running directly: bun run src/normalize/normalize.ts
 if (import.meta.main) {
   // Every other entry point (serve, assemble, splits) moves into the storage
@@ -657,11 +650,6 @@ if (import.meta.main) {
   } else if (args.includes("--dedup")) {
     dedupElementsStage().catch((err) => {
       console.error("Dedup failed:", err);
-      process.exit(1);
-    });
-  } else if (args.includes("--graph")) {
-    deriveGraphStage().catch((err) => {
-      console.error("Graph derivation failed:", err);
       process.exit(1);
     });
   } else {

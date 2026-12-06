@@ -293,7 +293,12 @@ describe("buildWorks", () => {
     const another = makeElement({ name: "Machines", sourceName: "learnimprov" });
 
     const works = buildWorks([improwiki, learnimprov, another], {
-      mergeGroups: [[improwiki.identifier, learnimprov.identifier, another.identifier]],
+      mergeGroups: [
+        {
+          ids: [improwiki.identifier, learnimprov.identifier, another.identifier],
+          confidence: 0.7,
+        },
+      ],
     });
 
     expect(works).toHaveLength(1);
@@ -302,6 +307,8 @@ describe("buildWorks", () => {
     );
     // The existing canonical scoring still picks the member.
     expect(works[0].canonicalElementId).toBe(improwiki.identifier);
+    // The reviewed confidence is published on the work.
+    expect(works[0].mergeConfidence).toBe(0.7);
   });
 
   test("a merged work never spans languages", () => {
@@ -319,13 +326,48 @@ describe("buildWorks", () => {
     de.translationLinkEnIdentifier = en.identifier;
 
     const works = buildWorks([en, de], {
-      mergeGroups: [[en.identifier, de.identifier]],
+      mergeGroups: [{ ids: [en.identifier, de.identifier] }],
     });
 
     expect(works).toHaveLength(2);
     expect(works.every((work) => work.memberIds.length === 1)).toBe(true);
+    // Nothing was merged inside either work.
+    expect(works.every((work) => work.mergeConfidence === null)).toBe(true);
     // Translation linking still connects the two language works.
     expect(works[0].translationId).toBeDefined();
     expect(works[0].translationId).toBe(works[1].translationId);
+  });
+
+  test("mergeConfidence is the weakest link across curated and dedup merges", () => {
+    const improwiki = makeElement({ name: "Machine", sourceName: "improwiki" });
+    const learnimprov = makeElement({
+      name: "Machine",
+      sourceName: "learnimprov",
+      relatedIdentifiers: [
+        { identifier: improwiki.identifier, confidence: 0.95 },
+      ],
+    });
+    const another = makeElement({ name: "Machines", sourceName: "learnimprov" });
+
+    // learnimprov ↔ another has no relation; the curated group holds them
+    // together with a lower confidence than the dedup pair above.
+    const works = buildWorks([improwiki, learnimprov, another], {
+      mergeGroups: [
+        {
+          ids: [learnimprov.identifier, another.identifier],
+          confidence: 0.72,
+        },
+      ],
+    });
+
+    expect(works).toHaveLength(1);
+    expect(works[0].mergeConfidence).toBe(0.72);
+  });
+
+  test("a single-member work carries no mergeConfidence", () => {
+    const solo = makeElement({ name: "Machine", sourceName: "improwiki" });
+    const works = buildWorks([solo]);
+    expect(works).toHaveLength(1);
+    expect(works[0].mergeConfidence).toBeNull();
   });
 });

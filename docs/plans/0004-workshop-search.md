@@ -1,5 +1,9 @@
 # Plan 0004: Workshop Search — Search-First Architecture
 
+> **Note (2026-12)**: Superseded by [ADR-0018](../adrs/0018-app-layer-removal.md) — the
+> application layer was removed from improbib. The search engine and planner live in
+> impromat now; this plan documents how the in-repo prototype search was designed.
+
 ## Goal
 
 Replace the naive substring theme expansion in the workshop planner with a full-text search engine that handles any user input (single word, phrase, sentence, paragraph) and produces relevant, varied workshop plans.
