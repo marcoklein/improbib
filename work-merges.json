@@ -532,6 +532,51 @@
       "method": "identical-content",
       "reason": "learnimprov serves the same page under /leading-exercise/ and /leading-warm/ (identical HTML, md5 8592ad51)",
       "decidedBy": "review"
+    },
+    {
+      "ids": [
+        "4178483a5f1136e1e515fd6184416987",
+        "479113218ea1051bd7b83d26c40a4796"
+      ],
+      "names": [
+        "Conducted Story",
+        "Conducted Story-Channels"
+      ],
+      "languageCode": "en",
+      "confidence": 0.9,
+      "method": "similar-title",
+      "reason": "Conducted Story-Channels keeps the conducted storytelling of the base game and only endows each performer with a radio-station style, so both pages describe the same game.",
+      "decidedBy": "review"
+    },
+    {
+      "ids": [
+        "4d66b598d7c39953e38a44d3c0fb1c86",
+        "5acb13864d971140d3a8d3b652ba82dd"
+      ],
+      "names": [
+        "Clap Focus",
+        "Snap Focus"
+      ],
+      "languageCode": "en",
+      "confidence": 0.9,
+      "method": "similar-title",
+      "reason": "Both pages describe the same circle warm-up: a clap passed across the circle by eye contact at speed for one constant rhythm. The learnimprov snap is a cosmetic gesture substitution, not a different game.",
+      "decidedBy": "review"
+    },
+    {
+      "ids": [
+        "b358d46cdf2d9fa45ac3b02a6a735d09",
+        "5260c605a418b5c1bb0c758f2d3912dd"
+      ],
+      "names": [
+        "Bippity Bippity Bop",
+        "Bippity Bibbity Bop"
+      ],
+      "languageCode": "en",
+      "confidence": 0.85,
+      "method": "similar-title",
+      "reason": "Both pages describe the same centre-pointing circle game around the 'bippity bippity bop' call; learnimprov describes the figure-building version (bunny with neighbours) that the improwiki page itself names as the richer variant of the same game.",
+      "decidedBy": "review"
     }
   ],
   "variants": [
@@ -1395,6 +1440,96 @@
       "confidence": 0.92,
       "method": "similar-title",
       "reason": "The first is a group affirmation/applause exercise where each player declares they are a star, while the second is a beginner scene-building exercise based on bodily offers and visual association.",
+      "decidedBy": "review"
+    },
+    {
+      "ids": [
+        "49bb30b640e4a8e06437b41db4c1f933",
+        "6052585e8401037d792b5bf0dfa3d7e1"
+      ],
+      "names": [
+        "Last sentence",
+        "Using the Last Sentence"
+      ],
+      "languageCode": "en",
+      "confidence": 0.7,
+      "method": "similar-title",
+      "reason": "The first ends a scene with a sentence the audience supplied beforehand; the second opens a new scene with the final sentence of the previous scene. Opposite mechanics despite the matching name.",
+      "decidedBy": "review"
+    },
+    {
+      "ids": [
+        "89a3ada2f91b047dd2b06bbe56debd71",
+        "85f17468a0fe0b62633360f6e178113d"
+      ],
+      "names": [
+        "Group Sorting",
+        "Group Sort"
+      ],
+      "languageCode": "en",
+      "confidence": 0.7,
+      "method": "similar-title",
+      "reason": "The first has players rush to find everyone sharing a called criterion; the second silently re-sorts a line by a characteristic. Different games despite the near-identical name.",
+      "decidedBy": "review"
+    },
+    {
+      "ids": [
+        "c9c3a5df30e8692634dc013cbbc090c0",
+        "70b741edf743b26c92ef5a665b7811cd"
+      ],
+      "names": [
+        "Family Dinner",
+        "Ding Dong"
+      ],
+      "languageCode": "en",
+      "confidence": 0.7,
+      "method": "similar-title",
+      "reason": "Both reenact a real audience volunteer with a correction signal, but the first plays the volunteer's family at a dinner table (bell and 'Meep') while the second performs the volunteer's day ('ding dong', a Day in the Life variation).",
+      "decidedBy": "review"
+    },
+    {
+      "ids": [
+        "da62405336f6be1d63c9225062005ac0",
+        "6785e08e59211193cf652b7c750a08d9"
+      ],
+      "names": [
+        "Cross Circle",
+        "Associations-Cross Circle"
+      ],
+      "languageCode": "en",
+      "confidence": 0.7,
+      "method": "similar-title",
+      "reason": "The first is a movement game: call a name across the circle and take their spot. The second is a free-association word chain in a circle with pointing; nobody leaves their spot. The shared name fragment is coincidental.",
+      "decidedBy": "review"
+    },
+    {
+      "ids": [
+        "e61404ea1818bfaa09fcd7f649879746",
+        "8eef838e056b4b20f2117cf327a6d950"
+      ],
+      "names": [
+        "Emotional replay",
+        "Emotional Zones"
+      ],
+      "languageCode": "en",
+      "confidence": 0.68,
+      "method": "similar-title",
+      "reason": "The first replays one scene in changing audience-picked moods; the second assigns emotions to stage zones that performers walk through. Replay versus spatial zones are different games.",
+      "decidedBy": "review"
+    },
+    {
+      "ids": [
+        "e80ae18d526ab3879f4ef9534d458183",
+        "29bd8a49db57faec25d18f058f9cb784"
+      ],
+      "names": [
+        "Help!",
+        "Let Me Help You!"
+      ],
+      "languageCode": "en",
+      "confidence": 0.6,
+      "method": "similar-title",
+      "reason": "The first rescues a stuck scene via a 'Help!' call-in; the second is a replacement variation of What Are You Doing? with mime and relabelling. Only the jump-in mechanic is shared.",
       "decidedBy": "review"
     }
   ]

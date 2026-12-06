@@ -25,6 +25,12 @@
       "type": "reject_match",
       "elementA": "dfc31b02ef5b462712842bc2d692f529",
       "elementB": "448828af2775bc91b6c14db70695e0e5"
+    },
+    {
+      "type": "add_variationOf",
+      "fromElementId": "3e3ed0a4985d18a5371421d6aee7d62b",
+      "toElementId": "5ba6676bae0606e806415f19cde70848",
+      "note": "Wires the reviewed variant decision for Alien, Tiger, Cow Elimination from work-merges.json, whose variants list has no pipeline consumer."
     }
   ]
 }
