@@ -1,6 +1,10 @@
 import fs from "node:fs/promises";
 import path from "path";
-import { applyDedupOverrides, loadOverrides } from "./normalize/review-overrides";
+import {
+  applyDedupOverrides,
+  loadOverrides,
+  reviewOverridesPath,
+} from "./normalize/review-overrides";
 import type { Override } from "./normalize/review-overrides";
 import type { NormalizedElement } from "./normalize/normalized-schema";
 import { buildPublishedArtifact } from "./publish/build-artifact";
@@ -301,9 +305,7 @@ export async function assemble() {
   );
 
   if (withWorkNormalizations.length > 0) {
-    const overrides = await loadOverrides(
-      path.join(process.cwd(), "review-overrides.json")
-    );
+    const overrides = await loadOverrides(reviewOverridesPath());
     const { elements: overriddenElements } = applyDedupOverrides(
       withWorkNormalizations,
       overrides

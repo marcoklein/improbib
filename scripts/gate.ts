@@ -407,12 +407,16 @@ for (const work of artifactWorks) {
 
 const mergedProblems: any[] = [];
 for (const group of mergeGroups) {
-  const key = groupKey(group.ids || []);
-  const matches = artifactWorks.filter(
-    (work) => groupKey(work.memberIds || []) === key
+  const ids = group.ids || [];
+  // A reviewed group must land inside exactly one work: all group members
+  // together in one work (group ⊆ work), never split, never absent.
+  // Additive groups join existing dedup clusters, so the work may have more
+  // members than the group — equality would reject every curated extension.
+  const matches = artifactWorks.filter((work) =>
+    ids.every((id) => (work.memberIds || []).includes(id))
   );
   if (matches.length !== 1) {
-    mergedProblems.push({ ids: group.ids || [], matches: matches.length });
+    mergedProblems.push({ ids, matches: matches.length });
   }
 }
 

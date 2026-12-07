@@ -232,7 +232,9 @@ async function normalizeSource(
   const forceIds = parseForceIds();
   // These pages are extracted once per work by `normalizeWorksStage`. Doing it
   // here as well would only create a second walkthrough to override.
-  const mergedMemberIds = new Set((await loadWorkMergeGroups()).flat());
+  const mergedMemberIds = new Set(
+    (await loadWorkMergeGroups()).flatMap((group) => group.ids)
+  );
   const mergedWorkBlocks = await loadWorkNormalizations();
 
   currentProgress = {

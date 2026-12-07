@@ -535,6 +535,36 @@
     },
     {
       "ids": [
+        "6b35535cd7cb0c2f09297f2277ceb88f",
+        "67759c4177ee20dbfe567c7e7c4837ed"
+      ],
+      "names": [
+        "Redefining Objects Through Pantomime",
+        "Redefining Objects Through Pantomime"
+      ],
+      "languageCode": "en",
+      "confidence": 1,
+      "method": "identical-content",
+      "reason": "improwiki serves the same page under /redefining-objects-through-pantomime and the renamed /redefining-objects-through-pantomime-2; identical normalized content hash.",
+      "decidedBy": "review"
+    },
+    {
+      "ids": [
+        "ca446831115b4718db26aea7bb5b0f7a",
+        "b01610ca719070d324daedc0494e7e62"
+      ],
+      "names": [
+        "Loud-Silent Game",
+        "Loud-Silent Game"
+      ],
+      "languageCode": "en",
+      "confidence": 1,
+      "method": "identical-content",
+      "reason": "improwiki serves the same page under /loud-silent-game and the renamed /loud-silent-game-2; identical normalized content hash.",
+      "decidedBy": "review"
+    },
+    {
+      "ids": [
         "4178483a5f1136e1e515fd6184416987",
         "479113218ea1051bd7b83d26c40a4796"
       ],

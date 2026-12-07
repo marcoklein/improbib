@@ -364,6 +364,31 @@ describe("buildWorks", () => {
     expect(works[0].mergeConfidence).toBe(0.72);
   });
 
+  test("a reviewed pair supersedes the machine score of the same pair", () => {
+    const improwiki = makeElement({ name: "Machine", sourceName: "improwiki" });
+    const learnimprov = makeElement({
+      name: "Machine",
+      sourceName: "learnimprov",
+      relatedIdentifiers: [
+        // The machine score is low; the review raised it into a merge group.
+        { identifier: improwiki.identifier, confidence: 0.65 },
+      ],
+    });
+
+    const works = buildWorks([improwiki, learnimprov], {
+      mergeGroups: [
+        {
+          ids: [improwiki.identifier, learnimprov.identifier],
+          confidence: 0.9,
+        },
+      ],
+    });
+
+    expect(works).toHaveLength(1);
+    // The published confidence is the reviewed one, not the stale machine one.
+    expect(works[0].mergeConfidence).toBe(0.9);
+  });
+
   test("a single-member work carries no mergeConfidence", () => {
     const solo = makeElement({ name: "Machine", sourceName: "improwiki" });
     const works = buildWorks([solo]);

@@ -1,5 +1,9 @@
 import path from "path";
-import { loadOverrides, writeOverrides } from "./normalize/review-overrides";
+import {
+  loadOverrides,
+  reviewOverridesPath,
+  writeOverrides,
+} from "./normalize/review-overrides";
 import type { Override } from "./normalize/review-overrides";
 
 function printUsage(): never {
@@ -456,7 +460,7 @@ function showRandom(data: ReviewData, n: number) {
 // ── Override helpers ──
 
 function overridesPath(): string {
-  return process.env.REVIEW_OVERRIDES_PATH || "review-overrides.json";
+  return process.env.REVIEW_OVERRIDES_PATH || reviewOverridesPath();
 }
 
 async function addOverride(override: Override) {

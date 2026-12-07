@@ -467,26 +467,41 @@ export function buildWorks(
     const canonical = pickCanonicalMember(cluster);
 
     // The work's merge confidence is the weakest link among the decisions
-    // that hold the cluster together: curated group confidences and the
-    // pairwise dedup scores between members. A single-member work merged
-    // nothing, so it carries `null`.
+    // that hold the cluster together. A reviewed group is the authority for
+    // every pair it covers: its confidence supersedes the machine score of
+    // the same pair, so a reviewed merge never publishes as weaker than the
+    // review that made it. Pairs the review did not cover keep their dedup
+    // pair score. A single-member work merged nothing, so it carries `null`.
     const memberSet = new Set(memberIds);
-    const pairConfidences: number[] = [];
+    const reviewedPairConfidence = new Map<string, number>();
     for (const group of options?.mergeGroups ?? []) {
       const inCluster = group.ids.filter((mergedId) =>
         memberSet.has(mergedId)
       );
-      if (inCluster.length > 1) pairConfidences.push(group.confidence ?? 1);
+      for (let i = 0; i < inCluster.length; i++) {
+        for (let j = i + 1; j < inCluster.length; j++) {
+          const key = [inCluster[i], inCluster[j]].sort().join("|");
+          reviewedPairConfidence.set(key, group.confidence ?? 1);
+        }
+      }
     }
+    const pairConfidences: number[] = [];
     for (const member of cluster) {
       for (const relation of member.relatedIdentifiers) {
         if (
-          relation.identifier !== member.identifier &&
-          memberSet.has(relation.identifier)
+          relation.identifier === member.identifier ||
+          !memberSet.has(relation.identifier)
         ) {
-          pairConfidences.push(relation.confidence ?? 0);
+          continue;
         }
+        const key = [member.identifier, relation.identifier].sort().join("|");
+        pairConfidences.push(
+          reviewedPairConfidence.get(key) ?? relation.confidence ?? 0
+        );
       }
+    }
+    for (const conf of reviewedPairConfidence.values()) {
+      pairConfidences.push(conf);
     }
     const mergeConfidence =
       cluster.length > 1

@@ -75,15 +75,18 @@ function hashContent(html: string): string {
  * same file usable in the container without copying review data into storage.
  */
 async function workMergesFile(): Promise<ReturnType<typeof Bun.file>> {
-  const cwdPath = path.join(process.cwd(), "work-merges.json");
-  const cwdFile = Bun.file(cwdPath);
-  if (await cwdFile.exists()) return cwdFile;
-
+  // The committed file is the source of truth: resolve it from the
+  // repository root first. The working directory stays as a fallback for
+  // development runs; a storage copy must never shadow a fresh review.
   const modulePath = path.join(import.meta.dir, "..", "..", "work-merges.json");
   const moduleFile = Bun.file(modulePath);
   if (await moduleFile.exists()) return moduleFile;
 
-  throw new Error(`work-merges.json not found at ${cwdPath} or ${modulePath}`);
+  const cwdPath = path.join(process.cwd(), "work-merges.json");
+  const cwdFile = Bun.file(cwdPath);
+  if (await cwdFile.exists()) return cwdFile;
+
+  throw new Error(`work-merges.json not found at ${modulePath} or ${cwdPath}`);
 }
 
 async function loadWorkMerges(): Promise<WorkMergesFile> {

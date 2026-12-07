@@ -1,4 +1,20 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import type { NormalizedElement } from "./normalized-schema";
+
+/**
+ * The committed override file, resolved from the repository root with the
+ * process working directory as a fallback.
+ *
+ * The server chdirs into STORAGE_PATH, where no copy of the file exists. A
+ * cwd-only path silently applied no overrides in production — the committed
+ * file in the image is the source of truth.
+ */
+export function reviewOverridesPath(): string {
+  const modulePath = join(import.meta.dir, "..", "..", "review-overrides.json");
+  if (existsSync(modulePath)) return modulePath;
+  return join(process.cwd(), "review-overrides.json");
+}
 
 /**
  * Human review corrections to machine-made merge decisions, stored in
