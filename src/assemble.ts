@@ -14,7 +14,7 @@ import {
   type WorkNormalization,
 } from "./publish/apply-work-normalizations";
 import { buildWorks } from "./publish/build-works";
-import { loadWorkMergeGroups } from "./normalize/normalize-works";
+import { loadWorkMergeGroups, loadSeparatePairs } from "./normalize/normalize-works";
 import type { ElementType } from "./scraping/shared/element-type";
 import { mergeElements } from "./scraping/shared/merge-elements";
 import { truncateMarkdown } from "./scraping/shared/markdown-limit";
@@ -328,6 +328,7 @@ export async function assemble() {
     const works = buildWorks(overriddenElements, {
       parentLinks,
       mergeGroups: await loadWorkMergeGroups(),
+      separatePairs: await loadSeparatePairs(),
     });
     const published = buildPublishedArtifact({
       elements: allOutputs.elements,

@@ -395,4 +395,25 @@ describe("buildWorks", () => {
     expect(works).toHaveLength(1);
     expect(works[0].mergeConfidence).toBeNull();
   });
+
+  test("a reviewed separate pair never merges despite a high machine score", () => {
+    const improwiki = makeElement({ name: "Family Dinner", sourceName: "improwiki" });
+    const learnimprov = makeElement({
+      name: "Ding Dong",
+      sourceName: "learnimprov",
+      relatedIdentifiers: [
+        // The dedup stage re-scores pairs on every run; this time the LLM
+        // pushed the pair above the merge threshold.
+        { identifier: improwiki.identifier, confidence: 0.85 },
+      ],
+    });
+
+    const separatePairs = new Set([
+      [improwiki.identifier, learnimprov.identifier].sort().join("|"),
+    ]);
+
+    const works = buildWorks([improwiki, learnimprov], { separatePairs });
+    expect(works).toHaveLength(2);
+    expect(works.every((work) => work.memberIds.length === 1)).toBe(true);
+  });
 });

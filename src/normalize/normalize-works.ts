@@ -42,6 +42,8 @@ interface WorkMergeEntry {
 
 interface WorkMergesFile {
   merges: WorkMergeEntry[];
+  /** Reviewed title look-alikes that are different works. Vetoed in clustering. */
+  separate?: WorkMergeEntry[];
 }
 
 export interface WorkUnit {
@@ -108,6 +110,28 @@ export async function loadWorkMergeGroups(): Promise<
     ids: merge.ids,
     confidence: merge.confidence,
   }));
+}
+
+/**
+ * Reviewed separations as an unordered pair set. A `separate` entry is the
+ * review's veto against a machine match: the dedup stage re-scores pairs on
+ * every run and its LLM pass is nondeterministic, so without this veto a
+ * pair that was reviewed as two different games can merge on any later run
+ * (observed: Family Dinner ↔ Ding Dong merged at 0.85 one day after the
+ * review decided `separate`).
+ */
+export async function loadSeparatePairs(): Promise<Set<string>> {
+  const file = await loadWorkMerges();
+  const pairs = new Set<string>();
+  for (const entry of file.separate ?? []) {
+    const ids = entry.ids ?? [];
+    for (let i = 0; i < ids.length; i++) {
+      for (let j = i + 1; j < ids.length; j++) {
+        pairs.add([ids[i], ids[j]].sort().join("|"));
+      }
+    }
+  }
+  return pairs;
 }
 
 async function loadRawIndex(): Promise<Map<string, RawSourceElement>> {

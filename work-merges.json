@@ -566,16 +566,18 @@
     {
       "ids": [
         "4178483a5f1136e1e515fd6184416987",
+        "dabf0dfa0368d4cf112628d416814d28",
         "479113218ea1051bd7b83d26c40a4796"
       ],
       "names": [
+        "Conducted Story",
         "Conducted Story",
         "Conducted Story-Channels"
       ],
       "languageCode": "en",
       "confidence": 0.9,
       "method": "similar-title",
-      "reason": "Conducted Story-Channels keeps the conducted storytelling of the base game and only endows each performer with a radio-station style, so both pages describe the same game.",
+      "reason": "The base conducted storytelling work: the improwiki and learnimprov Conducted Story pages plus the Channels endowment variant describe the same game and belong in one work. Curating the base (instead of relying on the machine pair) keeps it stable when the separate entry vetoes re-scored pairs around the family.",
       "decidedBy": "review"
     },
     {
@@ -1560,6 +1562,29 @@
       "confidence": 0.6,
       "method": "similar-title",
       "reason": "The first rescues a stuck scene via a 'Help!' call-in; the second is a replacement variation of What Are You Doing? with mime and relabelling. Only the jump-in mechanic is shared.",
+      "decidedBy": "review"
+    },
+    {
+      "ids": [
+        "4178483a5f1136e1e515fd6184416987",
+        "dabf0dfa0368d4cf112628d416814d28",
+        "479113218ea1051bd7b83d26c40a4796",
+        "18f61495ddcfaf2e2ce0848a0eb1de05",
+        "4018c8411dce8fb8d2ffd4011477e75c",
+        "91470dbeb55c1770bff8e82f3babdcfd"
+      ],
+      "names": [
+        "Conducted Story",
+        "Conducted Story",
+        "Conducted Story-Channels",
+        "Conducted Story-Die",
+        "Conducted Story-Show",
+        "Conducted Story-Back"
+      ],
+      "languageCode": "en",
+      "confidence": 0.7,
+      "method": "similar-title",
+      "reason": "The curated merge group holds the base work (both Conducted Story pages plus the Channels endowment variant). Die, Show and Back are stand-alone variation pages, not work members: they stay their own works and are linked as variations via review-overrides.json. This veto keeps them out whenever the nondeterministic LLM dedup re-scores the family above the merge threshold.",
       "decidedBy": "review"
     }
   ]

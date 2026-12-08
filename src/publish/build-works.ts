@@ -170,7 +170,8 @@ function createUnionFind(ids: Iterable<string>): UnionFind {
 function buildSameLanguageClusters(
   elements: NormalizedElement[],
   minConfidence: number,
-  mergeGroups: string[][] = []
+  mergeGroups: { ids: string[]; confidence?: number }[] = [],
+  separatePairs: Set<string> = new Set()
 ): NormalizedElement[][] {
   const byId = new Map(elements.map((element) => [element.identifier, element]));
   const unionFind = createUnionFind(byId.keys());
@@ -214,6 +215,15 @@ function buildSameLanguageClusters(
       // instructions, the playable page has. Merging them published the
       // glossary entry with the playable page's roles.
       if (isConcept(element) !== isConcept(other)) continue;
+      // A reviewed `separate` decision vetoes this machine pair, whatever
+      // the current run scored it at.
+      if (
+        separatePairs.has(
+          [element.identifier, relation.identifier].sort().join("|")
+        )
+      ) {
+        continue;
+      }
 
       unionFind.union(element.identifier, relation.identifier);
     }
@@ -444,13 +454,20 @@ export function buildWorks(
      * work, independent of the `relatedIdentifiers` confidence.
      */
     mergeGroups?: { ids: string[]; confidence?: number }[];
+    /**
+     * Reviewed separations from `work-merges.json` as unordered pair keys.
+     * A reviewed `separate` vetoes the machine pair, so a re-scored
+     * relatedIdentifier above the threshold can never re-merge the pair.
+     */
+    separatePairs?: Set<string>;
   }
 ): PublishedWork[] {
   const minConfidence = options?.minConfidence ?? MIN_CLUSTER_CONFIDENCE;
   const clusters = buildSameLanguageClusters(
     elements,
     minConfidence,
-    options?.mergeGroups
+    options?.mergeGroups,
+    options?.separatePairs
   );
 
   const elementToWork = new Map<string, string>();

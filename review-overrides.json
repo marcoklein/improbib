@@ -31,6 +31,24 @@
       "fromElementId": "3e3ed0a4985d18a5371421d6aee7d62b",
       "toElementId": "5ba6676bae0606e806415f19cde70848",
       "note": "Wires the reviewed variant decision for Alien, Tiger, Cow Elimination from work-merges.json, whose variants list has no pipeline consumer."
+    },
+    {
+      "type": "add_variationOf",
+      "fromElementId": "18f61495ddcfaf2e2ce0848a0eb1de05",
+      "toElementId": "4178483a5f1136e1e515fd6184416987",
+      "note": "Conducted Story-Die is a named variation of the base Conducted Story (see the variants list); wires the link the name-prefix rule cannot derive."
+    },
+    {
+      "type": "add_variationOf",
+      "fromElementId": "4018c8411dce8fb8d2ffd4011477e75c",
+      "toElementId": "4178483a5f1136e1e515fd6184416987",
+      "note": "Conducted Story-Show is a show staging of the base Conducted Story."
+    },
+    {
+      "type": "add_variationOf",
+      "fromElementId": "91470dbeb55c1770bff8e82f3babdcfd",
+      "toElementId": "4178483a5f1136e1e515fd6184416987",
+      "note": "Conducted Story-Back hands the conducted story off by touching backs instead of pointing."
     }
   ]
 }
