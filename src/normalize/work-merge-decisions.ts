@@ -87,6 +87,20 @@ export async function appendCuratedMerge(
     (m) => ids.length > 0 && ids.every((id) => (m.ids ?? []).includes(id))
   );
   if (covering) return { status: "covered", existing: covering };
+  // A partial overlap with an existing group usually means this entry
+  // supersedes it (a reviewed pair that grew into a group) — the stale
+  // group must then be removed, otherwise the groups are not disjoint and
+  // the works stage cannot build a clean unit per group.
+  for (const m of merges) {
+    const shared = ids.filter((id) => (m.ids ?? []).includes(id));
+    if (shared.length > 0 && shared.length < ids.length) {
+      console.warn(
+        `Warning: this group partially overlaps the existing group ${JSON.stringify(
+          m.names ?? m.ids
+        )} (${shared.length} shared id(s)). Remove the old entry so the groups stay disjoint.`
+      );
+    }
+  }
   merges.push({ ...entry, ids });
   data.merges = merges;
   await writeWorkMerges(filePath, data);

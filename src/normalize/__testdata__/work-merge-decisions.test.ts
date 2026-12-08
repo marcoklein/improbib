@@ -98,6 +98,26 @@ describe("appendCuratedMerge", () => {
     const superset = await appendCuratedMerge(filePath, entry(["c9c3"]));
     expect(superset.status).toBe("covered");
   });
+
+  test("warns when the new group partially overlaps an existing one", async () => {
+    const filePath = await tmpFile();
+    const warnings: string[] = [];
+    const originalWarn = console.warn;
+    console.warn = (msg: string) => warnings.push(String(msg));
+    try {
+      // ["c9c3", "70b7"] exists; adding a group that shares only one id
+      // with it is a partial overlap.
+      const result = await appendCuratedMerge(
+        filePath,
+        entry(["70b7", "new-id"])
+      );
+      expect(result.status).toBe("appended");
+    } finally {
+      console.warn = originalWarn;
+    }
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain("partially overlaps");
+  });
 });
 
 describe("appendSeparate", () => {

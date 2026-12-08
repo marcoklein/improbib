@@ -383,21 +383,6 @@
     },
     {
       "ids": [
-        "3920189a3c50d465bca9dae4d2ab6745",
-        "b358d46cdf2d9fa45ac3b02a6a735d09"
-      ],
-      "names": [
-        "Bippity Bibbity Bop",
-        "Bippity Bippity Bop"
-      ],
-      "languageCode": "en",
-      "confidence": 0.95,
-      "method": "similar-title",
-      "reason": "Both pages describe the same circle warm-up in which a central player points at others and calls terms that trigger specific responses.",
-      "decidedBy": "review"
-    },
-    {
-      "ids": [
         "4281f38a4d941f7bed069a70c08436d6",
         "e19bacc0ff0bbb55de4a6be2798b890e"
       ],
@@ -578,36 +563,6 @@
       "confidence": 0.9,
       "method": "similar-title",
       "reason": "The base conducted storytelling work: the improwiki and learnimprov Conducted Story pages plus the Channels endowment variant describe the same game and belong in one work. Curating the base (instead of relying on the machine pair) keeps it stable when the separate entry vetoes re-scored pairs around the family.",
-      "decidedBy": "review"
-    },
-    {
-      "ids": [
-        "4d66b598d7c39953e38a44d3c0fb1c86",
-        "5acb13864d971140d3a8d3b652ba82dd"
-      ],
-      "names": [
-        "Clap Focus",
-        "Snap Focus"
-      ],
-      "languageCode": "en",
-      "confidence": 0.9,
-      "method": "similar-title",
-      "reason": "Both pages describe the same circle warm-up: a clap passed across the circle by eye contact at speed for one constant rhythm. The learnimprov snap is a cosmetic gesture substitution, not a different game.",
-      "decidedBy": "review"
-    },
-    {
-      "ids": [
-        "b358d46cdf2d9fa45ac3b02a6a735d09",
-        "5260c605a418b5c1bb0c758f2d3912dd"
-      ],
-      "names": [
-        "Bippity Bippity Bop",
-        "Bippity Bibbity Bop"
-      ],
-      "languageCode": "en",
-      "confidence": 0.85,
-      "method": "similar-title",
-      "reason": "Both pages describe the same centre-pointing circle game around the 'bippity bippity bop' call; learnimprov describes the figure-building version (bunny with neighbours) that the improwiki page itself names as the richer variant of the same game.",
       "decidedBy": "review"
     },
     {
