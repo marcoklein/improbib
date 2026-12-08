@@ -62,7 +62,7 @@ describe("parseNormalizeResponse", () => {
       })
     ) as any;
 
-    expect(parsed.normalized.skills).toEqual(["attention", "physicality"]);
+    expect(parsed.normalized.skills).toEqual(["listening", "physicality"]);
   });
 
   it("treats an empty requirement as no requirement", () => {

@@ -9,9 +9,9 @@ import {
 } from "../skills";
 
 describe("skill vocabulary", () => {
-  it("has ten unique ids", () => {
-    expect(SKILL_IDS.length).toBe(10);
-    expect(new Set(SKILL_IDS).size).toBe(10);
+  it("has 23 unique ids", () => {
+    expect(SKILL_IDS.length).toBe(23);
+    expect(new Set(SKILL_IDS).size).toBe(23);
   });
 
   it("gives every skill a label and a definition in both languages", () => {
@@ -33,10 +33,19 @@ describe("skill vocabulary", () => {
 
   it("maps the free-text names the old extractor produced", () => {
     expect(toSkillId("spontaneity")).toBe("impulse");
-    expect(toSkillId("active listening")).toBe("attention");
+    expect(toSkillId("active listening")).toBe("listening");
     expect(toSkillId("body awareness")).toBe("physicality");
     expect(toSkillId("group mind")).toBe("group");
     expect(toSkillId("status play")).toBe("status");
+  });
+
+  it("maps the phrases the extended vocabulary owns", () => {
+    expect(toSkillId("finding the game")).toBe("gameFinding");
+    expect(toSkillId("pantomime")).toBe("mime");
+    expect(toSkillId("character creation")).toBe("characterization");
+    expect(toSkillId("vertrauen")).toBe("trust");
+    expect(toSkillId("assoziation")).toBe("association");
+    expect(toSkillId("heighten")).toBe("heightening");
   });
 
   it("is case- and whitespace-insensitive", () => {

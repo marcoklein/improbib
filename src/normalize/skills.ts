@@ -3,8 +3,8 @@
  *
  * Skills used to be free text: the extractor produced whatever phrase fitted
  * the source ("spontaneity", "active listening", "body awareness", …), which
- * made them impossible to filter or count. Every skill is now one of these ten
- * ids.
+ * made them impossible to filter or count. Every skill is now one of the ids
+ * below.
  *
  * Two rules keep the vocabulary useful:
  *
@@ -88,6 +88,97 @@ export const SKILLS = [
     definitionDe: "Mit dem Publikum arbeiten: Vorgaben aufnehmen, Reaktionen lesen, einbeziehen.",
     definitionEn: "Work with the audience: take suggestions, read reactions, involve them.",
   },
+  {
+    id: "gameFinding",
+    de: "Spiel finden",
+    en: "Game Finding",
+    definitionDe: "Das erste Ungewöhnliche in einer Szene entdecken und daraus das Spiel der Szene etablieren.",
+    definitionEn: "Spot the first unusual thing in a scene and make it the game of the scene.",
+  },
+  {
+    id: "heightening",
+    de: "Steigern",
+    en: "Heightening",
+    definitionDe: "Ein einmal etabliertes Spiel konsequent weitersteigern, statt es fallen zu lassen.",
+    definitionEn: "Take the established game further and bigger instead of dropping it.",
+  },
+  {
+    id: "justification",
+    de: "Rechtfertigen",
+    en: "Justification",
+    definitionDe: "Ein unlogisches oder unmögliches Angebot logisch machen, damit die Szene weiterspielen kann.",
+    definitionEn: "Make an illogical or impossible offer logical so the scene can keep going.",
+  },
+  {
+    id: "listening",
+    de: "Zuhören",
+    en: "Listening",
+    definitionDe: "Wörtlich und emotional aufnehmen, was gesagt wurde, und genau darauf aufbauen.",
+    definitionEn: "Take in what was actually said and build on exactly that.",
+  },
+  {
+    id: "characterization",
+    de: "Figurenarbeit",
+    en: "Characterization",
+    definitionDe: "Figuren mit klarer Haltung, Stimme und Motivation aufbauen und wiedererkennbar halten.",
+    definitionEn: "Build characters with a clear posture, voice and want, and keep them consistent.",
+  },
+  {
+    id: "specificity",
+    de: "Konkretität",
+    en: "Specificity",
+    definitionDe: "Angebote konkret statt abstrakt machen: ein Ding ist nie nur ein Ding.",
+    definitionEn: "Make offers specific instead of abstract: a thing is never just a thing.",
+  },
+  {
+    id: "mime",
+    de: "Pantomime",
+    en: "Mime",
+    definitionDe: "Ohne Requisiten körperlich denken: Objekte und Umgebung glaubwürdig behandeln.",
+    definitionEn: "Think physically without props: handle objects and the environment convincingly.",
+  },
+  {
+    id: "genre",
+    de: "Genre & Stil",
+    en: "Genre & Style",
+    definitionDe: "Genre- und Stilmittel sicher erkennen und setzen, etwa Western, Talkshow oder Horror.",
+    definitionEn: "Recognize and play genre and style conventions, such as western, talk show or horror.",
+  },
+  {
+    id: "musicality",
+    de: "Musik & Gesang",
+    en: "Musicality",
+    definitionDe: "Szenen musikalisch gestalten: Songs aufbauen, reimen und Rhythmus halten.",
+    definitionEn: "Shape scenes musically: build songs, rhyme and hold a rhythm.",
+  },
+  {
+    id: "verbalAgility",
+    de: "Wortgewandtheit",
+    en: "Verbal Agility",
+    definitionDe: "Sprachlich schnell und präzise reagieren: Reim, Alphabet, Wortketten, Alliteration.",
+    definitionEn: "React in words fast and precisely: rhymes, alphabet games, word chains.",
+  },
+  {
+    id: "emotionalRange",
+    de: "Emotionale Bandbreite",
+    en: "Emotional Range",
+    definitionDe: "Gefühle echt, schnell und wechselnd spielen, statt sie nur zu benennen.",
+    definitionEn: "Play emotions truthfully and switch them fast instead of merely naming them.",
+  },
+  {
+    id: "trust",
+    de: "Vertrauen",
+    en: "Trust",
+    definitionDe: "Sich auf Mitspielende und die Gruppe verlassen, auch mit geschlossenen Augen.",
+    definitionEn: "Rely on fellow players and the group, even with eyes closed.",
+  },
+  {
+    id: "association",
+    de: "Assoziation",
+    en: "Association",
+    definitionDe: "Verbindungen zwischen Ideen sehen und weiterbauen: Wortketten und Assoziationsreihen.",
+    definitionEn: "See connections between ideas and build on them: word chains and association runs.",
+  },
 ] as const;
 
 export type SkillId = (typeof SKILLS)[number]["id"];
@@ -126,8 +217,6 @@ const ALIASES: Record<string, SkillId> = {
   movement: "physicality",
   movement_physical: "physicality",
   // attention
-  "active listening": "attention",
-  listening: "attention",
   focus: "attention",
   konzentration: "attention",
   wahrnehmung: "attention",
@@ -144,7 +233,6 @@ const ALIASES: Record<string, SkillId> = {
   story: "storytelling",
   storytelling_narrative: "storytelling",
   erzählstruktur: "storytelling",
-  "character creation": "storytelling",
   // timing
   rhythm: "timing",
   pause: "timing",
@@ -158,6 +246,71 @@ const ALIASES: Record<string, SkillId> = {
   "audience interaction": "audience",
   publikumskontakt: "audience",
   "audience work": "audience",
+  // gameFinding
+  "game finding": "gameFinding",
+  "finding the game": "gameFinding",
+  "game of the scene": "gameFinding",
+  "spiel finden": "gameFinding",
+  "first unusual thing": "gameFinding",
+  // heightening
+  heighten: "heightening",
+  steigern: "heightening",
+  escalation: "heightening",
+  // justification
+  justify: "justification",
+  rechtfertigen: "justification",
+  // listening
+  "active listening": "listening",
+  zuhören: "listening",
+  hinhören: "listening",
+  // characterization
+  character: "characterization",
+  characters: "characterization",
+  "character work": "characterization",
+  "character creation": "characterization",
+  figuren: "characterization",
+  figurenarbeit: "characterization",
+  charakterisierung: "characterization",
+  // specificity
+  "specific offers": "specificity",
+  konkretheit: "specificity",
+  // mime
+  pantomime: "mime",
+  pantomimik: "mime",
+  "object work": "mime",
+  objektarbeit: "mime",
+  // genre
+  style: "genre",
+  "genre work": "genre",
+  stil: "genre",
+  stilarbeit: "genre",
+  // musicality
+  music: "musicality",
+  singing: "musicality",
+  song: "musicality",
+  "musical improv": "musicality",
+  gesang: "musicality",
+  musik: "musicality",
+  // verbalAgility
+  wordplay: "verbalAgility",
+  "verbal agility": "verbalAgility",
+  wortgewandtheit: "verbalAgility",
+  // emotionalRange
+  emotion: "emotionalRange",
+  emotions: "emotionalRange",
+  "emotional range": "emotionalRange",
+  emotionen: "emotionalRange",
+  "emotional expression": "emotionalRange",
+  gefühlsarbeit: "emotionalRange",
+  // trust
+  vertrauen: "trust",
+  "trust building": "trust",
+  vertrauensbildung: "trust",
+  // association
+  association: "association",
+  "free association": "association",
+  associations: "association",
+  assoziation: "association",
 };
 
 const lookup = new Map<string, SkillId>();

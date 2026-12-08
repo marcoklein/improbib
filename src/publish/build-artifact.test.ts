@@ -241,9 +241,9 @@ describe("buildPublishedArtifact", () => {
       works: buildWorks([norm]),
     });
 
-    expect(artifact.skills).toHaveLength(10);
+    expect(artifact.skills).toHaveLength(23);
     expect(artifact.skills.map((skill) => skill.id)).toEqual([...SKILL_IDS]);
-    expect(new Set(artifact.skills.map((skill) => skill.id)).size).toBe(10);
+    expect(new Set(artifact.skills.map((skill) => skill.id)).size).toBe(23);
     for (const skill of artifact.skills) {
       expect(skill.de.trim()).not.toBe("");
       expect(skill.en.trim()).not.toBe("");

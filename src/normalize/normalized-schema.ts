@@ -360,8 +360,12 @@ export type NormalizedSource = z.infer<typeof normalizedSourceSchema>;
  * `normalize/skills.ts`, and `practical.usage` / `practical.requires` replace
  * the free-text `suitableFor` and the separate preparation flag.
  * Bumped for the step cap: four to six steps, never more than eight.
+ * Bumped for the skill vocabulary extension: ten to 23 ids
+ * (gameFinding, heightening, justification, listening, characterization,
+ * specificity, mime, genre, musicality, verbalAgility, emotionalRange,
+ * trust, association) — every extraction re-runs once, then caches again.
  */
-const NORMALIZED_CONTRACT_VERSION = "3b8d5f1a9c4e7206d8b3f5a1c9e70462";
+const NORMALIZED_CONTRACT_VERSION = "3400d80bca58226d687c1214d0021054";
 
 export function getNormalizedBy(): string {
   return NORMALIZED_CONTRACT_VERSION;
