@@ -11,9 +11,10 @@
  * number stays `inferred` and the consumer shows it as an estimate. False
  * positives are not: a `stated` label is a promise that the source supports
  * the number, so the grammar only accepts a whole-work subject with a duration
- * verb, an explicit duration label, or a bare duration field. Bounds
- * ("mindestens", "at most") and part-scoped statements ("jede Szene", "pro
- * Runde") are rejected: a bound is not a duration and a scene is not the work.
+ * verb, an explicit duration label, a bare duration field, or an infobox line
+ * that names the player count and the duration. Bounds ("mindestens", "at
+ * most") and part-scoped statements ("jede Szene", "pro Runde") are rejected:
+ * a bound is not a duration and a scene is not the work.
  *
  * Design: `product/features/work-fit-taxonomy.md` § Modell (`durationSource`).
  */
@@ -57,6 +58,19 @@ const LABEL_PATTERN = new RegExp(
 const BARE_PATTERN = new RegExp(
   String.raw`^\s*${QUALIFIER}${RANGE}\s*\.?\s*$`,
   "iu"
+);
+
+/**
+ * "2-3 Spieler · 50-90 Minuten" / "2–3 players · 50–90 minutes" — an infobox
+ * line of a format page names the player count and the duration with neither
+ * a verb nor a label. The gap between the players token and the range may
+ * hold only separators and whitespace (a markdown hard break included, because
+ * improwiki renders the box as "Spieler␣␣\n50-90 Minuten"), never a letter or
+ * digit: "Spieler, die 10 Minuten brauchen" is a sentence, not an infobox.
+ */
+const INFOBOX_LINE_PATTERN = new RegExp(
+  String.raw`(?:Spieler(?:innen)?|players?)[\s·|,;:/\\-]{0,12}${RANGE}`,
+  "giu"
 );
 
 const BOUND = /\b(?:mindestens|maximal|höchstens|wenigstens|until|at\s+least|at\s+most|no\s+more\s+than|up\s+to|bis\s+zu)\b/iu;
@@ -139,7 +153,11 @@ export function hasStatedDuration(
   const text = plainText(value);
   if (!text.trim()) return false;
 
-  for (const pattern of [STATEMENT_PATTERN, LABEL_PATTERN]) {
+  for (const pattern of [
+    STATEMENT_PATTERN,
+    LABEL_PATTERN,
+    INFOBOX_LINE_PATTERN,
+  ]) {
     pattern.lastIndex = 0;
     for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
       const range = matchRange(match);

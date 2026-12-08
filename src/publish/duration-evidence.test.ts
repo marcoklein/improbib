@@ -37,6 +37,35 @@ describe("hasStatedDuration", () => {
     }
   });
 
+  test("accepts an infobox line that names players and a duration", () => {
+    // Real corpus lines (Strangers In The Night, de + en): the infobox of a
+    // format page names the player count and the duration with neither verb
+    // nor label, and markdown may hard-break the line between the two.
+    const cases: [string, number][] = [
+      ["2–3 players · 50–90 minutes", 70],
+      ["2-3 Spieler  \n50-90 Minuten", 70],
+      ["2-3 Spieler · 50-90 Minuten Prämisse: Zwei Personen", 70],
+    ];
+    for (const [text, minutes] of cases) {
+      expect(hasStatedDuration(text, minutes)).toBe(true);
+    }
+    expect(hasStatedDuration("2-3 Spieler · 50-90 Minuten", 120)).toBe(false);
+  });
+
+  test("rejects prose after the players token", () => {
+    // A letter between the players token and the range ends the infobox
+    // form: these are sentences, not infobox lines.
+    expect(hasStatedDuration("Spieler, die 10 Minuten brauchen.", 10)).toBe(
+      false
+    );
+    expect(hasStatedDuration("Jeder Spieler bekommt 5 Minuten.", 5)).toBe(
+      false
+    );
+    expect(
+      hasStatedDuration("Players who want more than 15 minutes.", 15)
+    ).toBe(false);
+  });
+
   test("rejects a number outside the stated range", () => {
     expect(hasStatedDuration("Sie dauert 30-45 Minuten.", 60)).toBe(false);
     expect(hasStatedDuration("The format lasts 7-15 minutes.", 5)).toBe(false);
