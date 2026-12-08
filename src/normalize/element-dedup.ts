@@ -3,9 +3,36 @@ import { createHash } from "crypto";
 import type { NormalizedElement } from "./normalized-schema";
 import { normalizedSourceSchema } from "./normalized-schema";
 import { jaccardWordSimilarity, seedTranslationPairs } from "./cross-source-matching";
-import { createOpencodeGoClient, callApi, extractJson } from "./llm-client";
+import { callApiDetailed, extractJson } from "./llm-client";
+import { loadSeparatePairs } from "./normalize-works";
+import {
+  loadPairCache,
+  pairFingerprint,
+  pairKey,
+  recordPairVerdict,
+  resolvePairVerdict,
+  savePairCache,
+  type PairCache,
+} from "./dedup-pair-cache";
 import { ACTIVE_SOURCES } from "../sources";
 import { normalizeSourceUrl } from "../scraping/shared/url-identity";
+
+/**
+ * The matcher's model fallback chain, as one expression for the API calls and
+ * for the pair cache's chain marker so both always agree. The default names
+ * models the gateway still serves; older defaults were retired by the
+ * gateway and silently degraded cross-source matching to the deterministic
+ * pass.
+ */
+function dedupModels(): string[] {
+  return (
+    process.env.DEDUP_MODELS ||
+    "deepseek-v4.1-flash,deepseek-v4-flash-free,deepseek-v4-flash"
+  )
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
 interface SameAsRecord {
   canonical: string;
@@ -283,9 +310,19 @@ function parseEnhancedMatchResponse(
   }));
 }
 
+interface MatcherStats {
+  cachedPairs: number;
+  scoredPairs: number;
+  negativeVerdicts: number;
+  skippedBatches: number;
+}
+
 async function findEnhancedLLMMatches(
   elements: NormalizedElement[],
   existingMatches: Map<string, { identifier: string; confidence: number }[]>,
+  fingerprints: Map<string, string>,
+  cache: PairCache,
+  stats: MatcherStats,
 ): Promise<Map<string, { identifier: string; confidence: number }[]>> {
   const related = new Map(existingMatches);
   const matchedIds = new Set<string>();
@@ -324,14 +361,7 @@ async function findEnhancedLLMMatches(
 
   const sourceNames = [...bySource.keys()];
   const apiKey = process.env.OPENCODE_GO_API_KEY || process.env.OPENCODE_API_KEY || "";
-  // Same default as the extractor: the previous default named models that the
-  // gateway no longer serves, so every batch failed with "Model is
-  // unavailable" and cross-source matching silently degraded to the
-  // deterministic pass.
-  const models = (process.env.DEDUP_MODELS || "deepseek-v4.1-flash,deepseek-v4-flash-free,deepseek-v4-flash")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const models = dedupModels();
   let totalBatches = 0;
   let totalSucceeded = 0;
   let totalPairs = 0;
@@ -368,27 +398,76 @@ async function findEnhancedLLMMatches(
           const batchA = similarA.slice(a, a + batchSize);
           const batchB = filteredB.slice(b, b + batchSize);
 
+          // Split the cell's pairs: a valid cached verdict stands (stability
+          // beats a fresh re-answer), only pairs without one cost an API call.
+          const cellPending: { a: EnhancedCandidate; b: EnhancedCandidate }[] = [];
+          for (const candA of batchA) {
+            for (const candB of batchB) {
+              const fpA = fingerprints.get(candA.identifier);
+              const fpB = fingerprints.get(candB.identifier);
+              if (!fpA || !fpB) {
+                cellPending.push({ a: candA, b: candB });
+                continue;
+              }
+              const cached = resolvePairVerdict(
+                cache, candA.identifier, candB.identifier, fpA, fpB
+              );
+              if (cached !== null) {
+                stats.cachedPairs++;
+                if (cached >= 0.5) {
+                  addPair(candA.identifier, candB.identifier, cached);
+                  totalPairs++;
+                }
+              } else {
+                cellPending.push({ a: candA, b: candB });
+              }
+            }
+          }
+          if (cellPending.length === 0) {
+            stats.skippedBatches++;
+            continue;
+          }
+
           await new Promise(r => setTimeout(r, 1000));
           pairBatches++;
           totalBatches++;
 
           try {
             const prompt = buildEnhancedMatchPrompt(batchA, batchB);
-            const text = await callApi(
+            const { text, model } = await callApiDetailed(
               apiKey, models,
               "You compare improv elements and return match pairs as JSON. Use mechanics and skills overlaps as strong signals for matching.",
               prompt, 16000, 2, true,
             );
             const matches = parseEnhancedMatchResponse(text, batchA, batchB);
+            const answered = new Map<string, number>();
             for (const m of matches) {
-              if (m.confidence >= 0.5) {
-                addPair(m.a, m.b, m.confidence);
+              answered.set(pairKey(m.a, m.b), m.confidence);
+            }
+            // Record exactly the pending pairs. A pair the model did not
+            // return is a "no match" verdict too — without recording it,
+            // every later run would re-ask the same question.
+            for (const pair of cellPending) {
+              const fpA = fingerprints.get(pair.a.identifier)!;
+              const fpB = fingerprints.get(pair.b.identifier)!;
+              const confidence =
+                answered.get(pairKey(pair.a.identifier, pair.b.identifier)) ?? 0;
+              recordPairVerdict(
+                cache, pair.a.identifier, pair.b.identifier, fpA, fpB, confidence, model
+              );
+              stats.scoredPairs++;
+              if (confidence >= 0.5) {
+                addPair(pair.a.identifier, pair.b.identifier, confidence);
                 totalPairs++;
+              } else {
+                stats.negativeVerdicts++;
               }
             }
             pairSucceeded++;
             totalSucceeded++;
           } catch (err: any) {
+            // No verdict is recorded for a failed cell: its pairs stay
+            // pending and are retried on the next run.
             console.warn(`  LLM match failed for ${sourceNames[i]}↔${sourceNames[j]} batch: ${err.message}`);
           }
         }
@@ -404,6 +483,28 @@ async function findEnhancedLLMMatches(
   }
 
   return related;
+}
+
+/**
+ * Removes machine-scored pairs that a review has decided are separate works,
+ * so no vetoed pair is ever written into the normalized files. The clustering
+ * guard (ADR-0020) stays as the backstop for files written before the veto
+ * existed.
+ */
+export function applySeparateVeto(
+  related: Map<string, { identifier: string; confidence: number }[]>,
+  separatePairs: Set<string>
+): number {
+  if (separatePairs.size === 0) return 0;
+  let removed = 0;
+  for (const [id, matches] of related) {
+    const kept = matches.filter(
+      (match) => !separatePairs.has(pairKey(id, match.identifier))
+    );
+    removed += matches.length - kept.length;
+    related.set(id, kept);
+  }
+  return removed;
 }
 
 /**
@@ -701,10 +802,18 @@ export async function dedupElements(): Promise<void> {
     );
   }
 
+  // Content fingerprint per element — exactly the matcher prompt inputs
+  // (ADR-0021). The stage hash and the pair-verdict cache both key on it, so
+  // "something changed" means the same thing in both places.
+  const fingerprints = new Map<string, string>();
+  for (const element of allElements) {
+    fingerprints.set(element.identifier, pairFingerprint(element));
+  }
+
   // Compute content hash for caching
   const candidatesSorted = [...allElements].sort((a, b) => a.identifier.localeCompare(b.identifier));
   const inputHash = createHash("md5")
-    .update(JSON.stringify(candidatesSorted.map(c => ({ id: c.identifier, name: c.name, mech: c.normalized.mechanics.map(m => m.name) }))))
+    .update(JSON.stringify(candidatesSorted.map(c => ({ id: c.identifier, fp: fingerprints.get(c.identifier) }))))
     .digest("hex");
 
   const statePath = path.join(process.cwd(), "output", ".normalize-state.json");
@@ -726,6 +835,18 @@ export async function dedupElements(): Promise<void> {
   const thesaurus = await loadThesaurus();
   console.log(`  Thesaurus: ${thesaurus.size} entries`);
 
+  // Pair-verdict cache (ADR-0021): the LLM decides each pair once; later runs
+  // only score pairs that are new or whose content changed. A model chain
+  // change voids the stored verdicts in one go.
+  const pairCachePath = path.join(process.cwd(), "output", ".dedup-pairs.json");
+  const pairCache = await loadPairCache(pairCachePath, dedupModels().join(","));
+  const matcherStats: MatcherStats = {
+    cachedPairs: 0,
+    scoredPairs: 0,
+    negativeVerdicts: 0,
+    skippedBatches: 0,
+  };
+
   // Deterministic matching
   console.log("\n--- Deterministic Matching ---");
   let allMatches = findDeterministicMatches(allElements, thesaurus);
@@ -736,8 +857,22 @@ export async function dedupElements(): Promise<void> {
   if (skipLLM) {
     console.log("  Skipping LLM matching (DEDUP_SKIP_LLM=1)");
   } else {
-    allMatches = await findEnhancedLLMMatches(allElements, allMatches);
+    allMatches = await findEnhancedLLMMatches(
+      allElements, allMatches, fingerprints, pairCache, matcherStats
+    );
   }
+  console.log(
+    `  Pair cache: ${matcherStats.cachedPairs} verdicts reused, ${matcherStats.scoredPairs} newly scored (${matcherStats.negativeVerdicts} negative), ${matcherStats.skippedBatches} batches skipped`
+  );
+
+  // Reviewed separations veto already at write time: a pair decided by a
+  // human never gets a machine score written into the artifact.
+  console.log("\n--- Review Veto ---");
+  const separatePairs = await loadSeparatePairs();
+  const vetoedPairs = applySeparateVeto(allMatches, separatePairs);
+  console.log(
+    `  ${separatePairs.size} reviewed pair(s) loaded, ${vetoedPairs} machine-scored pair(s) removed`
+  );
 
   // Write back to normalized files
   console.log("\n--- Writing Back ---");
@@ -759,6 +894,21 @@ export async function dedupElements(): Promise<void> {
     const matchCount = updated.reduce((s: number, e: NormalizedElement) => s + e.relatedIdentifiers.length, 0) / 2;
     console.log(`  Updated ${source}: ${matchCount} match pairs`);
   }
+
+  // Prune verdicts whose elements no longer exist (same-page merges, removed
+  // pages), then persist the rest for the next run's delta scoring.
+  let prunedVerdicts = 0;
+  for (const key of pairCache.entries.keys()) {
+    const [aId, bId] = key.split("|");
+    if (!fingerprints.has(aId) || !fingerprints.has(bId)) {
+      pairCache.entries.delete(key);
+      prunedVerdicts++;
+    }
+  }
+  await savePairCache(pairCachePath, pairCache);
+  console.log(
+    `  Pair cache saved: ${pairCache.entries.size} verdicts${prunedVerdicts > 0 ? ` (${prunedVerdicts} pruned)` : ""}`
+  );
 
   // Update state
   state.dedup = { inputHash, completedAt: new Date().toISOString() };

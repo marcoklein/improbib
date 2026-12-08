@@ -5,12 +5,24 @@ import {
   writeOverrides,
 } from "./normalize/review-overrides";
 import type { Override } from "./normalize/review-overrides";
+import { loadWorkMergeGroups, loadSeparatePairs } from "./normalize/normalize-works";
+import {
+  appendCuratedMerge,
+  appendSeparate,
+  pendingMergeWorks,
+  workMergesPath,
+} from "./normalize/work-merge-decisions";
 
 function printUsage(): never {
   console.log("Usage: bun run src/review.ts <mode> [options]");
   console.log();
   console.log("Modes:");
   console.log("  --clusters             List merged works sorted by weakest merge confidence");
+  console.log("  --pending              List machine-only merged works (the review queue)");
+  console.log("  --confirm <work>       Promote a machine merge into a curated merge");
+  console.log("                         (work id or name; options: --reason \"...\" --confidence 0.95)");
+  console.log("  --separate <a> <b>     Veto a pair as two different works");
+  console.log("                         (element ids or names; option: --reason \"...\")");
   console.log("  --hubs                 Show top mechanic/skill/tag hubs by element count");
   console.log("  --element <id|name>    Show full details for an element (by ID or name substring)");
   console.log("  --random <N>           Show N random works with content");
@@ -21,9 +33,11 @@ function printUsage(): never {
   console.log("Options:");
   console.log("  --artifact-path <path>   Artifact path (default: output/improbib.json)");
   console.log("  --overrides-path <path>  Override file path (default: review-overrides.json)");
-  console.log("  --limit <N>              Max items to show in --clusters or --hubs (default: 30)");
+  console.log("  --limit <N>              Max items to show in --clusters/--pending/--hubs (default: 30)");
   console.log();
   console.log("Merge overrides apply at assembly time: run `bun run assemble` after adding one.");
+  console.log("Curated merges and separations bind (ADR-0020): commit and push work-merges.json");
+  console.log("so the nightly chain respects them.");
   process.exit(1);
 }
 
@@ -169,6 +183,65 @@ function findElement(data: ReviewData, query: string): ArtifactElement | null {
   return null;
 }
 
+/**
+ * Strict element resolution for decisions: an id, or an exact unique name.
+ * A name shared by several elements lists them with ids instead of guessing —
+ * a review decision on the wrong page is worse than a retyping.
+ */
+function resolveElementRef(data: ReviewData, query: string): ArtifactElement | null {
+  const byId = data.elementById.get(query);
+  if (byId) return byId;
+
+  const lower = query.toLowerCase();
+  const exact = data.elements.filter((e) => e.name.toLowerCase() === lower);
+  if (exact.length === 1) return exact[0];
+  if (exact.length > 1) {
+    console.error(`"${query}" matches ${exact.length} elements:`);
+    for (const e of exact) {
+      console.error(`  ${e.identifier}  ${e.name} (${e.sourceName} ${e.languageCode})`);
+    }
+    return null;
+  }
+  console.error(`Element not found (id or exact name): "${query}"`);
+  return null;
+}
+
+/** Work resolution for --confirm: id, exact name, or a unique substring. */
+function findWork(data: ReviewData, query: string): ArtifactWork | null {
+  const byId = data.workById.get(query);
+  if (byId) return byId;
+
+  const lower = query.toLowerCase();
+  const exact = data.works.filter((w) => w.name.toLowerCase() === lower);
+  if (exact.length === 1) return exact[0];
+  if (exact.length > 1) {
+    console.error(`"${query}" matches ${exact.length} works:`);
+    for (const w of exact) console.error(`  ${w.id}  ${w.name} [${w.languageCode}]`);
+    return null;
+  }
+  if (exact.length === 0) {
+    const substr = data.works.filter((w) => w.name.toLowerCase().includes(lower));
+    if (substr.length === 1) return substr[0];
+    if (substr.length > 1) {
+      console.error(`"${query}" is ambiguous (${substr.length} works):`);
+      for (const w of substr) console.error(`  ${w.id}  ${w.name} [${w.languageCode}]`);
+      return null;
+    }
+  }
+  return null;
+}
+
+/** Reads `--flag value words...` up to the next flag. */
+function flagValue(args: string[], flag: string): string | undefined {
+  const idx = args.indexOf(flag);
+  if (idx === -1 || idx + 1 >= args.length) return undefined;
+  const parts: string[] = [];
+  for (let i = idx + 1; i < args.length && !args[i].startsWith("--"); i++) {
+    parts.push(args[i]);
+  }
+  return parts.length > 0 ? parts.join(" ") : undefined;
+}
+
 function truncate(s: string, len: number): string {
   if (s.length <= len) return s;
   return s.slice(0, len - 3) + "...";
@@ -238,6 +311,45 @@ function showClusters(data: ReviewData, limit: number) {
   for (const [range, count] of Object.entries(bins)) {
     console.log(`  ${range}: ${count}`);
   }
+}
+
+// ── --pending ──
+
+async function showPending(data: ReviewData, limit: number) {
+  const groups = await loadWorkMergeGroups();
+  const pending = pendingMergeWorks(data.works, groups);
+  const totalMerged = data.works.filter((w) => w.memberIds.length > 1).length;
+
+  console.log(`=== Pending Merge Confirmations ===`);
+  console.log(
+    `${pending.length} of ${totalMerged} merged works are machine-only — no curated entry yet\n`
+  );
+
+  for (const p of pending.slice(0, limit)) {
+    const work = data.workById.get(p.workId)!;
+    const conf = p.mergeConfidence ?? 1;
+    const sigil = conf >= 0.95 ? "✓" : conf >= 0.85 ? "~" : "⚠";
+    console.log(`${sigil} ${formatConf(p.mergeConfidence)}  ${work.name} [${work.languageCode}]`);
+    for (const memberId of work.memberIds) {
+      const element = data.elementById.get(memberId);
+      console.log(
+        `    ${element?.name ?? memberId} (${element?.sourceName ?? "?"} ${element?.languageCode ?? "?"})`
+      );
+    }
+    const canonical = data.elementById.get(work.canonicalElementId);
+    if (canonical?.normalized?.summary) {
+      console.log(`    ${truncate(canonical.normalized.summary, 160)}`);
+    }
+    console.log(`    confirm:  bun run src/review.ts --confirm ${work.id}`);
+    const [a, b] = [work.memberIds[0], work.memberIds[1]];
+    console.log(`    separate: bun run src/review.ts --separate ${a} ${b}`);
+    console.log();
+  }
+
+  if (pending.length > limit) {
+    console.log(`... and ${pending.length - limit} more (--limit ${pending.length})\n`);
+  }
+  console.log(`Decisions bind (ADR-0020): they write work-merges.json, then commit + push.`);
 }
 
 // ── --hubs ──
@@ -490,6 +602,15 @@ async function assertElementsExist(data: ReviewData, ids: string[]): Promise<voi
   }
 }
 
+/** What to do after a binding decision was written. */
+function printDecisionNextSteps(): void {
+  console.log();
+  console.log(`Next steps:`);
+  console.log(`  local:      bun run assemble   (binds immediately)`);
+  console.log(`  production: commit + push work-merges.json — the nightly chain`);
+  console.log(`              respects it once deployed (ADR-0020).`);
+}
+
 // ── Main ──
 
 async function main() {
@@ -507,6 +628,7 @@ async function main() {
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--artifact-path") artifactPath = args[++i];
     if (args[i] === "--overrides-path") process.env.REVIEW_OVERRIDES_PATH = args[++i];
+    if (args[i] === "--merges-path") process.env.WORK_MERGES_PATH = args[++i];
     if (args[i] === "--limit") limit = parseInt(args[++i]) || 30;
   }
 
@@ -546,9 +668,119 @@ async function main() {
     return;
   }
 
+  // ── Modes that write a binding decision into work-merges.json (ADR-0020) ──
+
+  if (mode === "--confirm") {
+    const ref = args[1];
+    if (!ref) printUsage();
+    const confidenceArg = flagValue(args, "--confidence");
+    const confidence = confidenceArg !== undefined ? Number(confidenceArg) : 0.95;
+    if (!Number.isFinite(confidence) || confidence <= 0 || confidence > 1) {
+      console.error(`Invalid --confidence: ${confidenceArg ?? ""}`);
+      process.exit(1);
+    }
+    const work = findWork(data, ref);
+    if (!work) process.exit(1);
+    if (work.memberIds.length < 2) {
+      console.error(`"${work.name}" has a single member — nothing to confirm.`);
+      process.exit(1);
+    }
+
+    // A curated merge overrides the veto (ADR-0020), so an overlapping
+    // separate entry deserves a look before it is silently superseded.
+    const separatePairs = await loadSeparatePairs();
+    const conflicts: string[] = [];
+    for (const a of work.memberIds) {
+      for (const b of work.memberIds) {
+        if (a < b && separatePairs.has([a, b].sort().join("|"))) {
+          conflicts.push(
+            `${data.elementById.get(a)?.name ?? a} ↔ ${data.elementById.get(b)?.name ?? b}`
+          );
+        }
+      }
+    }
+    if (conflicts.length > 0) {
+      console.warn(`Warning: this merge supersedes a separate veto for:`);
+      for (const c of conflicts) console.warn(`  ${c}`);
+      console.warn(
+        `Remove the separate entry if the veto is no longer intended.\n`
+      );
+    }
+
+    const names = work.memberIds.map(
+      (id) => data.elementById.get(id)?.name ?? id
+    );
+    const reason =
+      flagValue(args, "--reason") ??
+      `Confirmed via review.ts --confirm: the ${work.memberIds.length} members describe one work.`;
+    const result = await appendCuratedMerge(workMergesPath(), {
+      ids: work.memberIds,
+      names,
+      languageCode: work.languageCode as "de" | "en",
+      confidence,
+      method: "review-confirm",
+      reason,
+      decidedBy: "review",
+    });
+    if (result.status === "covered") {
+      console.log(
+        `Already curated — ${JSON.stringify(result.existing?.names ?? result.existing?.ids)} covers this work. Nothing written.`
+      );
+    } else {
+      console.log(`Curated merge appended to ${workMergesPath()}:`);
+      console.log(
+        `  ${names.join(" + ")} [${work.languageCode}] conf ${confidence}`
+      );
+    }
+    printDecisionNextSteps();
+    return;
+  }
+
+  if (mode === "--separate") {
+    if (args.length < 3) printUsage();
+    const a = resolveElementRef(data, args[1]);
+    if (!a) process.exit(1);
+    const b = resolveElementRef(data, args[2]);
+    if (!b) process.exit(1);
+    if (a.identifier === b.identifier) {
+      console.error("Both arguments resolve to the same element.");
+      process.exit(1);
+    }
+    if (a.languageCode !== b.languageCode) {
+      console.warn(
+        `Note: different languages (${a.languageCode}/${b.languageCode}) — such pairs never merge anyway; this records the decision.`
+      );
+    }
+    const reason =
+      flagValue(args, "--reason") ??
+      `Separated via review.ts --separate: two different works.`;
+    const result = await appendSeparate(workMergesPath(), {
+      ids: [a.identifier, b.identifier],
+      names: [a.name, b.name],
+      languageCode: a.languageCode as "de" | "en",
+      confidence: 0.7,
+      method: "review-separate",
+      reason,
+      decidedBy: "review",
+    });
+    if (result.status === "covered") {
+      console.log(
+        `Already separated — ${JSON.stringify(result.existing?.names ?? result.existing?.ids)} covers this pair. Nothing written.`
+      );
+    } else {
+      console.log(`Separate veto appended to ${workMergesPath()}:`);
+      console.log(`  ${a.name} ≠ ${b.name} [${a.languageCode}]`);
+    }
+    printDecisionNextSteps();
+    return;
+  }
+
   switch (mode) {
     case "--clusters":
       showClusters(data, limit);
+      break;
+    case "--pending":
+      await showPending(data, limit);
       break;
     case "--hubs":
       showHubs(data, limit);

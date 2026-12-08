@@ -6,6 +6,7 @@ import { getNormalizedBy, isUsableNormalization } from "./normalized-schema";
 import { CredentialRefreshError } from "./api-credential";
 import { createOpencodeGoClient } from "./llm-client";
 import { isForcedUnit, parseForceIds } from "./force-ids";
+import { workMergesPath } from "./work-merge-decisions";
 import { ACTIVE_SOURCES } from "../sources";
 
 /**
@@ -72,23 +73,15 @@ function hashContent(html: string): string {
 /**
  * Path to the curated merge decisions.
  *
- * The CLI runs with `STORAGE_PATH` as its working directory, where the
- * committed file does not exist. Falling back to the repository root keeps the
- * same file usable in the container without copying review data into storage.
+ * One resolver for the whole pipeline and the review CLI
+ * (`work-merge-decisions.ts`): `WORK_MERGES_PATH` overrides, then the
+ * committed file resolves from the repository root — the CLI runs with
+ * `STORAGE_PATH` as its working directory, where the committed file does not
+ * exist, so the cwd stays a development fallback. A storage copy must never
+ * shadow a fresh review.
  */
 async function workMergesFile(): Promise<ReturnType<typeof Bun.file>> {
-  // The committed file is the source of truth: resolve it from the
-  // repository root first. The working directory stays as a fallback for
-  // development runs; a storage copy must never shadow a fresh review.
-  const modulePath = path.join(import.meta.dir, "..", "..", "work-merges.json");
-  const moduleFile = Bun.file(modulePath);
-  if (await moduleFile.exists()) return moduleFile;
-
-  const cwdPath = path.join(process.cwd(), "work-merges.json");
-  const cwdFile = Bun.file(cwdPath);
-  if (await cwdFile.exists()) return cwdFile;
-
-  throw new Error(`work-merges.json not found at ${modulePath} or ${cwdPath}`);
+  return Bun.file(workMergesPath());
 }
 
 async function loadWorkMerges(): Promise<WorkMergesFile> {

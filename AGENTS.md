@@ -19,6 +19,9 @@ bun run src/normalize/normalize.ts --vocabulary  # run vocabulary canonicalizati
 bun run src/normalize/normalize.ts --dedup        # run cross-source dedup (Stage 4: deterministic + LLM matching)
 bun run src/works-test.ts "<name>"           # one extraction from all sources of a work (LLM)
 bun run src/review.ts --clusters               # review merged works (sorted by weakest merge confidence)
+bun run src/review.ts --pending                # review queue: machine-only merged works, weakest first
+bun run src/review.ts --confirm <work-id>      # promote a machine merge into a curated merge (binds, ADR-0020)
+bun run src/review.ts --separate <a> <b>       # veto a pair as two different works (binds)
 bun run src/review.ts --hubs                   # show top skill/mechanic/tag hubs by element count
 bun run src/review.ts --element <name-or-id>   # show full element details
 bun run src/review.ts --random <N>             # show N random works with content
@@ -76,7 +79,7 @@ The command exits non-zero when any gate fails. The report shape and numbers are
 - `src/split/` detects pages that describe several independent games: LLM audit, deterministic guards for version/category headings, children in `output/splits/*.json`, normalized children in `output/normalized-splits/*.json` (ADR-0015)
 - Collection pages are removed from `elements`; the top-level `collections[]` keeps `id`, `name`, `url` and `childIds`
 - Normalization layer in `src/normalize/` — 3-stage pipeline (LLM extraction, vocabulary canonicalization, cross-source dedup) per ADR-0008, ADR-0009, ADR-0011.
-- Cross-source dedup in `src/normalize/element-dedup.ts` — deterministic (name + mechanic overlap + curated thesaurus) then LLM matching, runs after vocabulary canonicalization.
+- Cross-source dedup in `src/normalize/element-dedup.ts` — deterministic (name + mechanic overlap + curated thesaurus) then LLM matching, runs after vocabulary canonicalization. Each pair's LLM verdict is decided once and cached per content fingerprint (`src/normalize/dedup-pair-cache.ts`, ADR-0021); later runs only score new or changed pairs, negative verdicts included. Reviewed separations are vetoed already at write time. Machine-only merged works surface in the review queue (`bun run src/review.ts --pending`) and become binding via `--confirm`/`--separate`.
 - Work matching before extraction in `src/normalize/work-matching.ts` (deterministic title groups, 0.6–0.85 goes to review) and `src/works-review.ts` (LLM decision per review group). The reviewed result is committed in `work-merges.json`; the merged extraction prompt lives in `src/normalize/llm-client.ts` (`normalizeWork`).
 - `src/normalize/normalize-works.ts` turns the reviewed merges into units, extracts one normalization per work into `output/normalized-works.json` (cached), and assembly copies it onto every member while `buildWorks` uses the same groups.
 - Works carry `mergeConfidence` (`src/publish/build-works.ts`): the weakest confidence among the merge decisions that hold the members together — the reviewed group confidence for curated merges, the dedup pair score for automatic ones. `null` on single-member works; values below 0.85 deserve review via `bun run src/review.ts --clusters`.
