@@ -142,6 +142,16 @@ export const artifactWorkSchema = z.object({
    */
   durationMinutes: z.number().positive().nullable(),
   durationSource: z.enum(["stated", "inferred"]).nullable(),
+  /**
+   * The work's one player range. `stated` comes from a member's infobox
+   * ("Anzahl Spieler: 4 bis 6"), parsed deterministically at scrape time;
+   * `inferred` from the canonical extraction's group size. All three are
+   * `null` together when no source names a range and the extraction found
+   * none. `max` may be `null` while `min` is set ("ab 2 Spielern").
+   */
+  playerCountMin: z.number().int().positive().nullable(),
+  playerCountMax: z.number().int().positive().nullable(),
+  playerCountSource: z.enum(["stated", "inferred"]).nullable(),
   sources: z.array(artifactSourceSchema),
   variations: z.array(artifactVariationSchema),
 });

@@ -5,11 +5,12 @@ import type { SkillId } from "../normalize/skills";
 import { dropRedundantTips } from "../normalize/tip-redundancy";
 import type { ElementType } from "../scraping/shared/element-type";
 import type { PublishedVariation, PublishedWork } from "./build-works";
+import { deriveDuration, type DurationProvenance, type DurationSource } from "./duration-evidence";
 import {
-  deriveDuration,
-  type DurationProvenance,
-  type DurationSource,
-} from "./duration-evidence";
+  derivePlayerCount,
+  type PlayerCountProvenance,
+  statedRange,
+} from "./player-count";
 import { deriveWorkFit, isPlayableKind, isVariantIndexPage } from "./work-fit";
 import type { WorkFit, WorkKind, WorkRole } from "./work-fit";
 
@@ -97,6 +98,18 @@ export interface ArtifactWork {
   durationMinutes: number | null;
   /** `stated` (the source names it) or `inferred` (the extraction guessed). */
   durationSource: "stated" | "inferred" | null;
+  /**
+   * The one player range published for the work, `null` when neither a
+   * member's infobox nor the canonical extraction names one. `stated` comes
+   * from the deterministic infobox parse ("Anzahl Spieler: 4 bis 6"),
+   * `inferred` from the extraction's group size. All three are `null`
+   * together, and a number never appears without its source.
+   */
+  playerCountMin: number | null;
+  /** Largest group; `null` when only a lower bound exists ("ab 2 Spielern"). */
+  playerCountMax: number | null;
+  /** Present exactly when a bound is present, like `durationSource`. */
+  playerCountSource: "stated" | "inferred" | null;
   sources: ArtifactSource[];
   variations: PublishedVariation[];
 }
@@ -227,6 +240,32 @@ function pickWorkDuration(params: {
 }
 
 /**
+ * One player range per work, then one provenance for it.
+ *
+ * The number is a member's infobox range — the canonical member's when
+ * present, otherwise the first member in the stable order — because the
+ * infobox is a measurement the page makes. Without one, the canonical
+ * member's extracted group size publishes as `inferred`.
+ */
+function pickWorkPlayerCount(params: {
+  members: ElementType[];
+  canonical: ElementType;
+  normalizedById: Map<string, NormalizedElement>;
+}): PlayerCountProvenance | null {
+  const canonicalNormalized = params.normalizedById.get(
+    params.canonical.identifier
+  );
+  const groupSize = canonicalNormalized
+    ? sanitizePractical(canonicalNormalized.normalized.practical).groupSize
+    : undefined;
+
+  return derivePlayerCount({
+    statedRanges: [params.canonical, ...params.members].map(statedRange),
+    groupSize: groupSize ?? {},
+  });
+}
+
+/**
  * Derive the taxonomy once per work and apply it to every member, so two
  * sources of the same work cannot publish contradictory kinds or roles.
  *
@@ -282,6 +321,11 @@ function buildWorkFits(params: {
         markdown: allIndexPages ? canonical.markdown ?? "" : "",
         usage: [...usage],
         duration: pickWorkDuration({
+          members,
+          canonical,
+          normalizedById: params.normalizedById,
+        }),
+        playerCount: pickWorkPlayerCount({
           members,
           canonical,
           normalizedById: params.normalizedById,
@@ -382,6 +426,11 @@ export function buildPublishedArtifact(params: {
             canonical: element,
             normalizedById,
           }),
+          playerCount: pickWorkPlayerCount({
+            members: [element],
+            canonical: element,
+            normalizedById,
+          }),
         });
       const published = toArtifactNormalized(normalized.normalized, fit);
       if (published) {
@@ -403,6 +452,7 @@ export function buildPublishedArtifact(params: {
         .filter((element): element is ElementType => Boolean(element));
       const canonical = elementById.get(work.canonicalElementId);
       const duration = workFits.get(work.id)?.duration ?? null;
+      const playerCount = workFits.get(work.id)?.playerCount ?? null;
 
       return {
         id: work.id,
@@ -416,6 +466,9 @@ export function buildPublishedArtifact(params: {
         mergeConfidence: work.mergeConfidence,
         durationMinutes: duration?.minutes ?? null,
         durationSource: duration?.source ?? null,
+        playerCountMin: playerCount?.min ?? null,
+        playerCountMax: playerCount?.max ?? null,
+        playerCountSource: playerCount?.source ?? null,
         sources: members.map(toArtifactSource),
         variations: work.variations,
       } satisfies ArtifactWork;

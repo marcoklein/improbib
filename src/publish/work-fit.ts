@@ -4,6 +4,11 @@ import {
   type DurationProvenance,
   type DurationSource,
 } from "./duration-evidence";
+import {
+  type PlayerCountProvenance,
+  extractedRange,
+  statedRange,
+} from "./player-count";
 import { WARMUP_OVERRIDES } from "./warmup-overrides";
 
 /**
@@ -222,6 +227,12 @@ export interface WorkFit {
    * one: a concept has no practical fields.
    */
   duration: DurationProvenance | null;
+  /**
+   * The one player range published for this work, or `null` when neither a
+   * member's infobox nor the canonical extraction names one. Non-playable
+   * works publish none, for the same reason as the duration.
+   */
+  playerCount: PlayerCountProvenance | null;
 }
 
 export function deriveWorkFit(input: {
@@ -232,6 +243,8 @@ export function deriveWorkFit(input: {
   usage?: readonly string[];
   /** Derived by `buildWorkFits` from the members and their page bodies. */
   duration?: DurationProvenance | null;
+  /** Derived by `buildWorkFits` from the members' infobox ranges. */
+  playerCount?: PlayerCountProvenance | null;
 }): WorkFit {
   const kind = deriveKind(
     input.tagIds,
@@ -258,6 +271,7 @@ export function deriveWorkFit(input: {
     }),
     usage: [...usage],
     duration: isPlayableKind(kind) ? (input.duration ?? null) : null,
+    playerCount: isPlayableKind(kind) ? (input.playerCount ?? null) : null,
   };
 }
 
@@ -275,6 +289,8 @@ interface ArtifactElementLike {
   card_Dauer?: unknown;
   card_Duration?: unknown;
   card_Time?: unknown;
+  playerCountMin?: unknown;
+  playerCountMax?: unknown;
   normalized?: {
     kind?: string;
     roles?: { id: string; confidence?: string }[];
@@ -283,6 +299,7 @@ interface ArtifactElementLike {
       usage?: string[];
       typicalDurationMinutes?: number;
       durationSource?: DurationSource;
+      groupSize?: { min?: number; max?: number };
     };
   };
 }
@@ -292,6 +309,9 @@ interface ArtifactWorkLike {
   memberIds: string[];
   durationMinutes?: number | null;
   durationSource?: DurationSource | null;
+  playerCountMin?: number | null;
+  playerCountMax?: number | null;
+  playerCountSource?: "stated" | "inferred" | null;
 }
 
 /** The card fields that can hold a source's duration. */
@@ -471,6 +491,117 @@ export function findWorkFitProblems(
         elementId: work.canonicalElementId,
         name: canonical?.name ?? work.canonicalElementId,
         problem: "work duration disagrees with its canonical element",
+      });
+    }
+
+    // The work's player range must be exactly what its sources support: a
+    // `stated` range is a member's infobox field, an `inferred` one is the
+    // canonical extraction's group size, and a member that states a range
+    // always wins over the extraction.
+    const playerMin = work.playerCountMin;
+    const playerMax = work.playerCountMax;
+    const playerSource = work.playerCountSource;
+
+    if (
+      playerMin === undefined ||
+      playerMax === undefined ||
+      playerSource === undefined
+    ) {
+      problems.push({
+        elementId: work.canonicalElementId,
+        name: canonical?.name ?? work.canonicalElementId,
+        problem: "work is missing its player count provenance",
+      });
+      continue;
+    }
+
+    const hasCount = playerMin !== null || playerMax !== null;
+    const canonicalKind = canonical?.normalized?.kind as WorkKind | undefined;
+
+    if (hasCount !== (playerSource !== null)) {
+      problems.push({
+        elementId: work.canonicalElementId,
+        name: canonical?.name ?? work.canonicalElementId,
+        problem: hasCount
+          ? "work publishes a player count without playerCountSource"
+          : "work publishes playerCountSource without a count",
+      });
+    } else if (hasCount) {
+      if (
+        (playerMin !== null && (!Number.isInteger(playerMin) || playerMin < 1)) ||
+        (playerMax !== null && (!Number.isInteger(playerMax) || playerMax < 1)) ||
+        (playerMin !== null && playerMax !== null && playerMax < playerMin)
+      ) {
+        problems.push({
+          elementId: work.canonicalElementId,
+          name: canonical?.name ?? work.canonicalElementId,
+          problem: "work publishes an invalid player range",
+        });
+      } else if (
+        canonicalKind !== undefined &&
+        !isPlayableKind(canonicalKind)
+      ) {
+        problems.push({
+          elementId: work.canonicalElementId,
+          name: canonical?.name ?? work.canonicalElementId,
+          problem: `${canonicalKind} publishes a player count`,
+        });
+      } else if (playerSource === "stated") {
+        // A `stated` label is a promise about the infobox: some member must
+        // carry exactly this range in its parsed card fields.
+        const backed = members.some((member) => {
+          const range = statedRange(member);
+          return (
+            range !== undefined &&
+            range.min === playerMin &&
+            range.max === playerMax
+          );
+        });
+        if (!backed) {
+          problems.push({
+            elementId: work.canonicalElementId,
+            name: canonical?.name ?? work.canonicalElementId,
+            problem:
+              "work is stated but no member's infobox states its player count",
+          });
+        }
+      } else {
+        // Inferred: no member may state a range (that would have won), and
+        // the work must agree with the canonical extraction.
+        if (members.some((member) => statedRange(member) !== undefined)) {
+          problems.push({
+            elementId: work.canonicalElementId,
+            name: canonical?.name ?? work.canonicalElementId,
+            problem: "a member states a player count the work only infers",
+          });
+        } else {
+          const extracted = extractedRange(
+            canonical?.normalized?.practical?.groupSize ?? {}
+          );
+          if (
+            extracted === undefined ||
+            extracted.min !== playerMin ||
+            extracted.max !== playerMax
+          ) {
+            problems.push({
+              elementId: work.canonicalElementId,
+              name: canonical?.name ?? work.canonicalElementId,
+              problem: "work player count disagrees with its canonical extraction",
+            });
+          }
+        }
+      }
+    } else if (
+      canonicalKind !== undefined &&
+      isPlayableKind(canonicalKind) &&
+      (members.some((member) => statedRange(member) !== undefined) ||
+        extractedRange(canonical?.normalized?.practical?.groupSize ?? {}) !==
+          undefined)
+    ) {
+      problems.push({
+        elementId: work.canonicalElementId,
+        name: canonical?.name ?? work.canonicalElementId,
+        problem: "work publishes no player count although its sources name one",
       });
     }
   }

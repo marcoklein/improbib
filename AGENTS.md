@@ -58,7 +58,7 @@ bun run src/normalize/normalize.ts
 4. skills — only vocabulary ids, distribution, zero-skill count
 5. practical — usage/requires coverage and valid usage values
 6. languages — no work contradicts or mixes member languages
-7. artifact — element/work counts, every work has sources and a license, merged groups map to exactly one work, work fit (kind present, no roles on non-playable kinds, no glossary work with show, every duration carries its source, and a `stated` duration is backed by the source text)
+7. artifact — element/work counts, every work has sources and a license, merged groups map to exactly one work, work fit (kind present, no roles on non-playable kinds, no glossary work with show, every duration carries its source, a `stated` duration is backed by the source text, every player count carries its source, a `stated` player count is a member's infobox range, and an `inferred` one is the canonical extraction's group size)
 8. duplicate hashes — duplicate normalized content hashes match the reviewed merge groups
 9. merges — every multi-member work publishes a valid `mergeConfidence`, single-member works publish none
 10. normalized — at least 99 % of elements have a normalized block
@@ -71,8 +71,9 @@ The command exits non-zero when any gate fails. The report shape and numbers are
 - `src/index.ts` — library entry (exports `Improbib` class, `readImprobibJson`)
 - Scraper pipeline in `src/scrape-improwiki.ts` scrapes improwiki.com, follows translation links, processes HTML→Markdown, and writes output
 - `src/publish/` is the published model: `build-works.ts` aggregates source elements into language-homogeneous works (canonical member, translation group, variant links) and `build-artifact.ts` joins them with normalized content
-- `src/publish/work-fit.ts` derives `kind` (format/game/exercise/collection/concept/audienceQuestion) and `roles` (warmup/show, strong/inferred) from tags and the page body; only playable kinds may carry roles (ADR-0016). It also owns the work's one duration and its `durationSource`
+- `src/publish/work-fit.ts` derives `kind` (format/game/exercise/collection/concept/audienceQuestion) and `roles` (warmup/show, strong/inferred) from tags and the page body; only playable kinds may carry roles (ADR-0016). It also owns the work's one duration and its `durationSource`, and its one player range with `playerCountSource` (ADR-0022)
 - `src/publish/duration-evidence.ts` decides whether a work's number is `stated` (a source sentence names it) or `inferred` (the model guessed it); only `stated` may drive strict time fitting
+- `src/publish/player-count.ts` derives the work's one player range: a member's infobox range (`Anzahl Spieler: 4 bis 6`, deterministically parsed at scrape time) publishes as `stated`, the canonical extraction's `groupSize` as `inferred`, and a stated range always wins (ADR-0022)
 - `src/assemble.ts` writes `output/improbib.json` (schemaVersion 2: `elements` + `works` + `collections`)
 - The artifact ships the skill vocabulary as top-level `skills[]` (`id`, `de`, `en`, `definitionDe`, `definitionEn`), sourced from `src/normalize/skills.ts`
 - `src/serve.ts` is a minimal artifact host and pipeline runner (daily 04:00 UTC chain, ADR-0010): it serves the output files plus manual pipeline triggers. The application layer (query API, search, workshop planner, element/graph UIs) was removed — impromat is the application and consumes only `GET /improbib.json`

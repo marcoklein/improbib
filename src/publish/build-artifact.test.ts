@@ -15,6 +15,8 @@ function makeRaw(input: {
   licenseName?: string;
   tagIds?: string[];
   markdown?: string;
+  playerCountMin?: number;
+  playerCountMax?: number;
 }): ElementType {
   return {
     identifier: input.identifier,
@@ -28,6 +30,8 @@ function makeRaw(input: {
     licenseUrl: "https://example.com/license",
     licenseSpdxIdentifier: "CC-BY-SA-4.0",
     authors: input.authors,
+    playerCountMin: input.playerCountMin,
+    playerCountMax: input.playerCountMax,
   };
 }
 
@@ -40,6 +44,7 @@ function makeNormalized(input: {
   summary?: string;
   description?: string;
   durationMinutes?: number;
+  groupSize?: { min?: number; max?: number };
 }): NormalizedElement {
   return {
     identifier: input.identifier,
@@ -63,6 +68,7 @@ function makeNormalized(input: {
         difficulty: "beginner",
         energyLevel: "high",
         typicalDurationMinutes: input.durationMinutes,
+        groupSize: input.groupSize,
       },
       contentHash: `hash-${input.identifier}`,
       extractedAt: "2026-01-01T00:00:00.000Z",
@@ -369,6 +375,97 @@ describe("buildPublishedArtifact", () => {
     });
 
     expect(artifact.elements[0].normalized).toBeUndefined();
+  });
+});
+
+describe("player count provenance", () => {
+  function publishOne(input: {
+    playerCountMin?: number;
+    playerCountMax?: number;
+    groupSize?: { min?: number; max?: number };
+    tagIds?: string[];
+  }) {
+    const id = "a".repeat(32);
+    const raw = makeRaw({
+      identifier: id,
+      name: "Büroklammer Spiel",
+      sourceName: "improwiki",
+      languageCode: "de",
+      tagIds: input.tagIds,
+      playerCountMin: input.playerCountMin,
+      playerCountMax: input.playerCountMax,
+    });
+    const norm = makeNormalized({
+      identifier: id,
+      name: "Büroklammer Spiel",
+      sourceName: "improwiki",
+      languageCode: "de",
+      groupSize: input.groupSize,
+    });
+    return buildPublishedArtifact({
+      elements: [raw],
+      normalized: [norm],
+      works: buildWorks([norm]),
+    });
+  }
+
+  test("labels an infobox range as stated", () => {
+    const artifact = publishOne({ playerCountMin: 3, playerCountMax: 5 });
+
+    expect(artifact.works[0].playerCountMin).toBe(3);
+    expect(artifact.works[0].playerCountMax).toBe(5);
+    expect(artifact.works[0].playerCountSource).toBe("stated");
+  });
+
+  test("labels an extracted group size as inferred", () => {
+    const artifact = publishOne({ groupSize: { min: 2 } });
+
+    expect(artifact.works[0].playerCountMin).toBe(2);
+    expect(artifact.works[0].playerCountMax).toBeNull();
+    expect(artifact.works[0].playerCountSource).toBe("inferred");
+  });
+
+  test("prefers the infobox over the extraction", () => {
+    const artifact = publishOne({
+      playerCountMin: 2,
+      playerCountMax: 4,
+      groupSize: { min: 6, max: 8 },
+    });
+
+    expect(artifact.works[0].playerCountSource).toBe("stated");
+    expect(artifact.works[0].playerCountMin).toBe(2);
+    expect(artifact.works[0].playerCountMax).toBe(4);
+  });
+
+  test("drops an inverted infobox range and falls back to the extraction", () => {
+    const artifact = publishOne({
+      playerCountMin: 6,
+      playerCountMax: 4,
+      groupSize: { min: 3 },
+    });
+
+    expect(artifact.works[0].playerCountSource).toBe("inferred");
+    expect(artifact.works[0].playerCountMin).toBe(3);
+  });
+
+  test("publishes all three fields as null when nothing names a range", () => {
+    const artifact = publishOne({});
+
+    expect(artifact.works[0].playerCountMin).toBeNull();
+    expect(artifact.works[0].playerCountMax).toBeNull();
+    expect(artifact.works[0].playerCountSource).toBeNull();
+  });
+
+  test("publishes no player count on a concept", () => {
+    const artifact = publishOne({
+      tagIds: ["glossary"],
+      playerCountMin: 2,
+      playerCountMax: 4,
+    });
+
+    expect(artifact.works[0].playerCountMin).toBeNull();
+    expect(artifact.works[0].playerCountMax).toBeNull();
+    expect(artifact.works[0].playerCountSource).toBeNull();
   });
 });
 

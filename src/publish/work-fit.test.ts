@@ -425,7 +425,7 @@ describe("findWorkFitProblems", () => {  const base = {
           },
         },
       ],
-      [{ canonicalElementId: base.identifier, memberIds: [base.identifier], durationMinutes: null, durationSource: null }]
+      [{ canonicalElementId: base.identifier, memberIds: [base.identifier], durationMinutes: null, durationSource: null, playerCountMin: null, playerCountMax: null, playerCountSource: null }]
     );
     expect(problems.map((problem) => problem.problem)).toContain(
       "work tagged glossary carries the show role"
@@ -503,6 +503,9 @@ describe("findWorkFitProblems", () => {  const base = {
         memberIds: [base.identifier],
         durationMinutes: 20,
         durationSource: "inferred",
+        playerCountMin: null,
+        playerCountMax: null,
+        playerCountSource: null,
       },
     ]);
     expect(problems.map((problem) => problem.problem)).toContain(
@@ -526,6 +529,9 @@ describe("findWorkFitProblems", () => {  const base = {
       memberIds: [base.identifier],
       durationMinutes: 10,
       durationSource: "stated" as const,
+      playerCountMin: null,
+      playerCountMax: null,
+      playerCountSource: null,
     };
     expect(
       findWorkFitProblems([element], [work]).map((problem) => problem.problem)
@@ -533,6 +539,194 @@ describe("findWorkFitProblems", () => {  const base = {
 
     const stated = { ...element, markdown: "Es dauert normalerweise ca. 10 Minuten." };
     expect(findWorkFitProblems([stated], [work])).toEqual([]);
+  });
+
+  test("flags a stated player count no member's infobox backs", () => {
+    const element = {
+      ...base,
+      normalized: {
+        ...base.normalized,
+        kind: "game",
+        categories: ["game"],
+        practical: {},
+      },
+    };
+    const problems = findWorkFitProblems([element], [
+      {
+        canonicalElementId: base.identifier,
+        memberIds: [base.identifier],
+        durationMinutes: null,
+        durationSource: null,
+        playerCountMin: 3,
+        playerCountMax: 5,
+        playerCountSource: "stated",
+      },
+    ]);
+    expect(problems.map((problem) => problem.problem)).toContain(
+      "work is stated but no member's infobox states its player count"
+    );
+  });
+
+  test("flags a player count a member states but the work only infers", () => {
+    const element = {
+      ...base,
+      playerCountMin: 2,
+      playerCountMax: 4,
+      normalized: {
+        ...base.normalized,
+        kind: "game",
+        categories: ["game"],
+        practical: { groupSize: { min: 3 } },
+      },
+    };
+    const problems = findWorkFitProblems([element], [
+      {
+        canonicalElementId: base.identifier,
+        memberIds: [base.identifier],
+        durationMinutes: null,
+        durationSource: null,
+        playerCountMin: 3,
+        playerCountMax: null,
+        playerCountSource: "inferred",
+      },
+    ]);
+    expect(problems.map((problem) => problem.problem)).toContain(
+      "a member states a player count the work only infers"
+    );
+  });
+
+  test("accepts a stated player count the canonical infobox backs", () => {
+    const element = {
+      ...base,
+      playerCountMin: 2,
+      playerCountMax: 4,
+      normalized: {
+        ...base.normalized,
+        kind: "game",
+        categories: ["game"],
+        practical: {},
+      },
+    };
+    expect(
+      findWorkFitProblems([element], [
+        {
+          canonicalElementId: base.identifier,
+          memberIds: [base.identifier],
+          durationMinutes: null,
+          durationSource: null,
+          playerCountMin: 2,
+          playerCountMax: 4,
+          playerCountSource: "stated",
+        },
+      ])
+    ).toEqual([]);
+  });
+
+  test("accepts an inferred player count that matches the canonical extraction", () => {
+    const element = {
+      ...base,
+      normalized: {
+        ...base.normalized,
+        kind: "game",
+        categories: ["game"],
+        practical: { groupSize: { min: 3 } },
+      },
+    };
+    expect(
+      findWorkFitProblems([element], [
+        {
+          canonicalElementId: base.identifier,
+          memberIds: [base.identifier],
+          durationMinutes: null,
+          durationSource: null,
+          playerCountMin: 3,
+          playerCountMax: null,
+          playerCountSource: "inferred",
+        },
+      ])
+    ).toEqual([]);
+  });
+
+  test("flags a work that publishes no player count although its sources name one", () => {
+    const element = {
+      ...base,
+      playerCountMin: 2,
+      playerCountMax: 4,
+      normalized: {
+        ...base.normalized,
+        kind: "game",
+        categories: ["game"],
+        practical: {},
+      },
+    };
+    const problems = findWorkFitProblems([element], [
+      {
+        canonicalElementId: base.identifier,
+        memberIds: [base.identifier],
+        durationMinutes: null,
+        durationSource: null,
+        playerCountMin: null,
+        playerCountMax: null,
+        playerCountSource: null,
+      },
+    ]);
+    expect(problems.map((problem) => problem.problem)).toContain(
+      "work publishes no player count although its sources name one"
+    );
+  });
+
+  test("flags a non-playable work that publishes a player count", () => {
+    const element = {
+      ...base,
+      playerCountMin: 2,
+      playerCountMax: 4,
+      normalized: {
+        ...base.normalized,
+        kind: "concept",
+        categories: ["concept"],
+        practical: {},
+      },
+    };
+    const problems = findWorkFitProblems([element], [
+      {
+        canonicalElementId: base.identifier,
+        memberIds: [base.identifier],
+        durationMinutes: null,
+        durationSource: null,
+        playerCountMin: 2,
+        playerCountMax: 4,
+        playerCountSource: "stated",
+      },
+    ]);
+    expect(problems.map((problem) => problem.problem)).toContain(
+      "concept publishes a player count"
+    );
+  });
+
+  test("flags playerCountSource without a count", () => {
+    const element = {
+      ...base,
+      normalized: {
+        ...base.normalized,
+        kind: "game",
+        categories: ["game"],
+        practical: {},
+      },
+    };
+    const problems = findWorkFitProblems([element], [
+      {
+        canonicalElementId: base.identifier,
+        memberIds: [base.identifier],
+        durationMinutes: null,
+        durationSource: null,
+        playerCountMin: null,
+        playerCountMax: null,
+        playerCountSource: "inferred",
+      },
+    ]);
+    expect(problems.map((problem) => problem.problem)).toContain(
+      "work publishes playerCountSource without a count"
+    );
   });
 });
 
