@@ -616,21 +616,6 @@
     },
     {
       "ids": [
-        "5ba6676bae0606e806415f19cde70848",
-        "7adfc51d6cd88128762e10feb3dfafc0"
-      ],
-      "names": [
-        "Alien, Tiger, Cow",
-        "Alien, Tiger, Cow"
-      ],
-      "languageCode": "en",
-      "confidence": 0.95,
-      "method": "review-confirm",
-      "reason": "Same Rock-Paper-Scissors-style pose warm-up on both sources.",
-      "decidedBy": "review"
-    },
-    {
-      "ids": [
         "6b2dc5c98bf11ab74cbd731d26e7d1c4",
         "da62405336f6be1d63c9225062005ac0"
       ],
@@ -762,6 +747,23 @@
       "confidence": 0.95,
       "method": "review-confirm",
       "reason": "Same trust warm-up under two names: eyes closed, spotters, a chosen stalker; identical content.",
+      "decidedBy": "review"
+    },
+    {
+      "ids": [
+        "3e3ed0a4985d18a5371421d6aee7d62b",
+        "5ba6676bae0606e806415f19cde70848",
+        "7adfc51d6cd88128762e10feb3dfafc0"
+      ],
+      "names": [
+        "Alien, Tiger, Cow Elimination",
+        "Alien, Tiger, Cow",
+        "Alien, Tiger, Cow"
+      ],
+      "languageCode": "en",
+      "confidence": 0.95,
+      "method": "review-confirm",
+      "reason": "All three pages share the same description body (circle, three count, alien/tiger/cow poses); the Elimination page is the competitive framing of the same game and stays documented as its variation.",
       "decidedBy": "review"
     }
   ],
