@@ -679,13 +679,39 @@ function peerRowsFromArtifact(data: ReviewData): PeerRow[] {
   return rows;
 }
 
+/**
+ * Works with a binding verdict — unless the page changed since the review,
+ * which voids the verdict back into the queue (same rule as assembly).
+ */
+function decidedWorkIds(data: ReviewData): Set<string> {
+  const overrides = loadDurationOverridesSync(durationOverridesPath());
+  const contentHashOf = (workId: string): string | undefined => {
+    const work = data.workById.get(workId);
+    const canonical = work
+      ? data.elementById.get(work.canonicalElementId)
+        ?? data.elementById.get(work.memberIds[0] ?? "")
+      : undefined;
+    return canonical?.normalized?.contentHash;
+  };
+  return new Set(
+    overrides
+      .filter((override) => {
+        const current = contentHashOf(override.workId);
+        return !(override.contentHash && current && override.contentHash !== current);
+      })
+      .map((override) => override.workId),
+  );
+}
+
 function buildDurationQueue(data: ReviewData): DurationQueueEntry[] {
   const rows = peerRowsFromArtifact(data);
   const estimates = estimatePeerDurations(rows);
+  const decided = decidedWorkIds(data);
   const entries: DurationQueueEntry[] = [];
 
   for (const row of rows) {
     if (row.durationMinutes != null) continue;
+    if (decided.has(row.workId)) continue;
     if (!PLAYABLE_PEER_KINDS.has(row.kind) || row.stepsCount === 0) continue;
     const estimate = estimates.get(row.workId) ?? null;
 
@@ -725,17 +751,19 @@ function buildDurationQueue(data: ReviewData): DurationQueueEntry[] {
 
 function printDurationQueue(data: ReviewData, limit: number): void {
   const rows = peerRowsFromArtifact(data);
+  const decided = decidedWorkIds(data);
   const targets = rows.filter(
     (row) =>
       row.durationMinutes == null
       && PLAYABLE_PEER_KINDS.has(row.kind)
       && row.stepsCount > 0,
   );
+  const decidedCount = targets.filter((row) => decided.has(row.workId)).length;
   const entries = buildDurationQueue(data);
   const count = (rank: number) => entries.filter((e) => e.rank === rank).length;
-  const autoPublish = targets.length - entries.length;
+  const autoPublish = targets.length - entries.length - decidedCount;
   console.log(
-    `Dauer-Katalog: ${targets.length} spielbare Werke ohne Dauer · ${autoPublish} veröffentlicht die Peer-Schicht von selbst`,
+    `Dauer-Katalog: ${targets.length} spielbare Werke ohne Dauer · ${decidedCount} entschieden · ${autoPublish} veröffentlicht die Peer-Schicht von selbst`,
   );
   console.log(
     `Review-Queue: ${entries.length} Urteile (① Bühnen-Formate ${count(1)} · ② breite Spannen ${count(2)} · ③ dünn ${count(3)})`,

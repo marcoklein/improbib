@@ -1,0 +1,741 @@
+{
+  "version": 1,
+  "verdicts": [
+    {
+      "workId": "work:018bd53846e288735e455799b9958601",
+      "verdict": "open",
+      "contentHash": "d59c2e57db2b0f44b99e87675db1bd8b",
+      "at": "2026-12-11T22:24:02.162Z",
+      "note": "Batch ①: Abend-Container — die Zahl gehört dem Abend"
+    },
+    {
+      "workId": "work:027680250041e7666ad3e5fb98f9631b",
+      "verdict": "confirm",
+      "span": [
+        11,
+        44
+      ],
+      "contentHash": "ec1dbe5e7647107537eaa542c6156186",
+      "at": "2026-12-11T22:24:02.162Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:03bae71d99d163c545422675c24af540",
+      "verdict": "confirm",
+      "span": [
+        25,
+        55
+      ],
+      "contentHash": "2258118e3943696e8ec0ea25125641ab",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:04f3409698d2b78884cc89abd0862545",
+      "verdict": "confirm",
+      "span": [
+        11,
+        53
+      ],
+      "contentHash": "f42b680775327106ea0b8c79075beccd",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:07aee1167f928bc301bc4ef69d66bc1b",
+      "verdict": "confirm",
+      "span": [
+        30,
+        90
+      ],
+      "contentHash": "c71c08af0e18516d7f988a711775ea87",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:0b621297af33196e51907c6422970f4d",
+      "verdict": "confirm",
+      "span": [
+        30,
+        85
+      ],
+      "contentHash": "a6972578f67274e3fa42a72844dd440b",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:0b6b24b9acdcc3a5a71a95bfc06dea6b",
+      "verdict": "confirm",
+      "span": [
+        11,
+        79
+      ],
+      "contentHash": "e7ac518b8672b59d154442e204745720",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:0bca2fba52cbbacca4fde68f084cad08",
+      "verdict": "confirm",
+      "span": [
+        6,
+        20
+      ],
+      "contentHash": "a30a4fdfa70a74d2b7365df85cf0d6dd",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:0f25a46966623be4f970e3730394514b",
+      "verdict": "confirm",
+      "span": [
+        6,
+        25
+      ],
+      "contentHash": "56983fefb5bc31023b441062960a5914",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:17b9842ca23d82049168751821860a63",
+      "verdict": "confirm",
+      "span": [
+        6,
+        22
+      ],
+      "contentHash": "5e200ca825915c2fb85609576f59ceaa",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:17ccd952046172f52aa92f742726abc7",
+      "verdict": "confirm",
+      "span": [
+        10,
+        18
+      ],
+      "contentHash": "60e6d4ed3624ea95c106bb8f795ae7cb",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:18b5808469f34b233e2d9b5e00ca68b9",
+      "verdict": "open",
+      "contentHash": "afa6b4da250ba07b8c8f163edb9989ef",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Abend-Container — die Zahl gehört dem Abend"
+    },
+    {
+      "workId": "work:1d4278fd213fca8e91fe92cd5c199c2b",
+      "verdict": "confirm",
+      "span": [
+        33,
+        79
+      ],
+      "contentHash": "7f98032a870543f9ff23fc6dda146c9f",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:20175a44b0eeec2a432e12752b2a5a6b",
+      "verdict": "confirm",
+      "span": [
+        21,
+        39
+      ],
+      "contentHash": "d5861687b86630913436d122d3b7834a",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:21dfe0298e5315025f0649092618fd81",
+      "verdict": "confirm",
+      "span": [
+        31,
+        60
+      ],
+      "contentHash": "dba9931cb0cdfcb67bc16b60dfd0c864",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:23501daae98e2b09fdc9851d591fcc9d",
+      "verdict": "confirm",
+      "span": [
+        10,
+        20
+      ],
+      "contentHash": "3b1258768c5cf1479dcd4d5a03cfc55c",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:2b14a62861cf9ce7cdd11d6c5343d32b",
+      "verdict": "confirm",
+      "span": [
+        6,
+        22
+      ],
+      "contentHash": "9c433095143afd322379149498bd1c10",
+      "at": "2026-12-11T22:24:02.163Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:2c083c9093195822857cd5c7e7bd791c",
+      "verdict": "confirm",
+      "span": [
+        10,
+        90
+      ],
+      "contentHash": "c2d320d7d7a8e137d0b59d3e411a7ac7",
+      "at": "2026-12-11T22:24:02.164Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:2c5cdc4a99ca92c3dbf7984a6dac602a",
+      "verdict": "confirm",
+      "span": [
+        15,
+        44
+      ],
+      "contentHash": "b7d4c01f93c28bb8e360bc6255d2921e",
+      "at": "2026-12-11T22:24:02.164Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:3019296f3a2a0f3e298e79a09bdfeff6",
+      "verdict": "confirm",
+      "span": [
+        6,
+        18
+      ],
+      "contentHash": "9528fd451095c5bf620f1ace55ce9142",
+      "at": "2026-12-11T22:24:02.164Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:30ae003a059fda9fa6e8a51822b3826c",
+      "verdict": "open",
+      "contentHash": "1c65ae1c50624c86f6f4369039febdc0",
+      "at": "2026-12-11T22:24:02.164Z",
+      "note": "Batch ①: Abend-Container — die Zahl gehört dem Abend"
+    },
+    {
+      "workId": "work:34ebec6b807e3e5ccc1b1037a3d7c99e",
+      "verdict": "open",
+      "contentHash": "4d1b31e7be643336f28eeb38b86a5080",
+      "at": "2026-12-11T22:24:02.164Z",
+      "note": "Batch ①: Abend-Container — die Zahl gehört dem Abend"
+    },
+    {
+      "workId": "work:36a63d13ad9f3d64049317cdf87c2617",
+      "verdict": "confirm",
+      "span": [
+        10,
+        55
+      ],
+      "contentHash": "b78e2eeb99e29d466d20462e3a06683a",
+      "at": "2026-12-11T22:24:02.164Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:382499f042e23f84c1ebc6be347c6bba",
+      "verdict": "open",
+      "contentHash": "53324b4801b2452f27c23fca0f6b0ad5",
+      "at": "2026-12-11T22:24:02.164Z",
+      "note": "Batch ①: Abend-Container — die Zahl gehört dem Abend"
+    },
+    {
+      "workId": "work:3b6a65948ec482fae1812a9ad1addd93",
+      "verdict": "confirm",
+      "span": [
+        10,
+        36
+      ],
+      "contentHash": "60a1fc983668143718e640784ddb418b",
+      "at": "2026-12-11T22:24:02.164Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:4b3998334b907468a5605afbb3cab8cc",
+      "verdict": "confirm",
+      "span": [
+        15,
+        79
+      ],
+      "contentHash": "f4a3be3139eaf80b816a2b75d4e32dc2",
+      "at": "2026-12-11T22:24:02.164Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:5cf9e304862a85a7ca9f80d9d19e4d95",
+      "verdict": "open",
+      "contentHash": "56c50463097db8303ceed6658c6afcdf",
+      "at": "2026-12-11T22:24:02.164Z",
+      "note": "Batch ①: Abend-Container — die Zahl gehört dem Abend"
+    },
+    {
+      "workId": "work:5f3ac4d55c96d6703f22d74c74013746",
+      "verdict": "open",
+      "contentHash": "30532b094eeca444e6b6aecbe6e3b569",
+      "at": "2026-12-11T22:24:02.164Z",
+      "note": "Batch ①: Abend-Container — die Zahl gehört dem Abend"
+    },
+    {
+      "workId": "work:61c106f5b1c41f347198d4d29c59ff3c",
+      "verdict": "confirm",
+      "span": [
+        21,
+        39
+      ],
+      "contentHash": "31aa63934e09e4afacd293bce8f5757f",
+      "at": "2026-12-11T22:24:02.164Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:61fcbd52164a8cae936bff63ea49af61",
+      "verdict": "correct",
+      "span": [
+        20,
+        40
+      ],
+      "contentHash": "03539e7c6eb19b817ba300265a8f2d8e",
+      "at": "2026-12-11T22:24:02.165Z",
+      "note": "Batch ①: Inhaltsschätzung (Baseline-24)"
+    },
+    {
+      "workId": "work:64a041ffbeba0451c98fdb7305cd7a9b",
+      "verdict": "confirm",
+      "span": [
+        5,
+        10
+      ],
+      "contentHash": "92b3f994779f3c7f3be2592ed50d5ab8",
+      "at": "2026-12-11T22:24:02.165Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:658951dd830aeeb70c92f6af7c8744df",
+      "verdict": "confirm",
+      "span": [
+        31,
+        85
+      ],
+      "contentHash": "bd2dda8d26d986dde085ba0e8442dac6",
+      "at": "2026-12-11T22:24:02.165Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:664b2e27cb31addfc7de6483a4f911e7",
+      "verdict": "correct",
+      "span": [
+        20,
+        30
+      ],
+      "contentHash": "c8a0b9cfbbbd4f1298a64f9da56a8289",
+      "at": "2026-12-11T22:24:02.165Z",
+      "note": "Batch ①: Inhaltsschätzung (Baseline-24)"
+    },
+    {
+      "workId": "work:672319f1ec3df5ac96b8b6dd1beac659",
+      "verdict": "confirm",
+      "span": [
+        10,
+        25
+      ],
+      "contentHash": "64bfe5451e4605359f62d53b467f05ad",
+      "at": "2026-12-11T22:24:02.165Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:67840fb8c2c08aa43e813b10d6f4869c",
+      "verdict": "open",
+      "contentHash": "86d4b88566422cd6e9fc590e9ea89a1b",
+      "at": "2026-12-11T22:24:02.165Z",
+      "note": "Batch ①: Abend-Container — die Zahl gehört dem Abend"
+    },
+    {
+      "workId": "work:689d97569ca75a397588e36b067be519",
+      "verdict": "confirm",
+      "span": [
+        26,
+        78
+      ],
+      "contentHash": "92b82c85c45c572d57f87f148c7c17ab",
+      "at": "2026-12-11T22:24:02.165Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:7160275088fefe24a1b9bdc2d9b8cbe3",
+      "verdict": "confirm",
+      "span": [
+        23,
+        43
+      ],
+      "contentHash": "6e984b165ddb58eb053f62489c3caa09",
+      "at": "2026-12-11T22:24:02.165Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:72b3054b62aa4f13546d4e694e67153f",
+      "verdict": "confirm",
+      "span": [
+        33,
+        45
+      ],
+      "contentHash": "fbb94bec833317ea436c0a44d80b99d2",
+      "at": "2026-12-11T22:24:02.165Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:767d19c02901511564099bd7d2aa02bf",
+      "verdict": "open",
+      "contentHash": "94d37f16547127768a5acbdd97aae5fa",
+      "at": "2026-12-11T22:24:02.165Z",
+      "note": "Batch ①: Abend-Container — die Zahl gehört dem Abend"
+    },
+    {
+      "workId": "work:7a2e4c0b77d83a2ddf661f12e6f5cfcd",
+      "verdict": "confirm",
+      "span": [
+        6,
+        18
+      ],
+      "contentHash": "d3b168e9e75e909ed4381c774ba2f804",
+      "at": "2026-12-11T22:24:02.165Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:7cde7fb3b3771bc06c1d636ee6dc1e4e",
+      "verdict": "confirm",
+      "span": [
+        15,
+        45
+      ],
+      "contentHash": "d384a5805dbe95d613102f9ebf8bc0ed",
+      "at": "2026-12-11T22:24:02.165Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:80d678b9ef7626f28db366a776b54d58",
+      "verdict": "confirm",
+      "span": [
+        15,
+        44
+      ],
+      "contentHash": "44b630bf99e525f1e800c67a933ca195",
+      "at": "2026-12-11T22:24:02.165Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:8487d493c5cdb044bee2e6d327313de0",
+      "verdict": "confirm",
+      "span": [
+        23,
+        79
+      ],
+      "contentHash": "5c6b0277f5b51f13579dfee772b65915",
+      "at": "2026-12-11T22:24:02.165Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:8c0587d79c91276547ec470ad22d4f2b",
+      "verdict": "confirm",
+      "span": [
+        30,
+        78
+      ],
+      "contentHash": "695d74801911d6a8107c9723bb676a6d",
+      "at": "2026-12-11T22:24:02.166Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:949e6939d70585c29d09a2ed292beb97",
+      "verdict": "open",
+      "contentHash": "e5d04080f1b486f8edfdf2964ba85ef4",
+      "at": "2026-12-11T22:24:02.166Z",
+      "note": "Batch ①: Abend-Container — die Zahl gehört dem Abend"
+    },
+    {
+      "workId": "work:95d490ec2d517cd04452419550de5f86",
+      "verdict": "confirm",
+      "span": [
+        10,
+        20
+      ],
+      "contentHash": "eb85f7d26f7e613b0830f0bdde882716",
+      "at": "2026-12-11T22:24:02.166Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:968ad693e4c2d6473abbd1c891e1e6b4",
+      "verdict": "open",
+      "contentHash": "a419489f959b19befadb67800414ce4b",
+      "at": "2026-12-11T22:24:02.166Z",
+      "note": "Batch ①: Abend-Container — die Zahl gehört dem Abend"
+    },
+    {
+      "workId": "work:9a216c352b15e6d10d8d5b32f3f8fc01",
+      "verdict": "confirm",
+      "span": [
+        30,
+        85
+      ],
+      "contentHash": "8c46ca1b4e734b37c6dcca9500f67ecb",
+      "at": "2026-12-11T22:24:02.166Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:a1fda940af11ed67f77038438a8ca287",
+      "verdict": "confirm",
+      "span": [
+        14,
+        38
+      ],
+      "contentHash": "4960c9c7fce93184e5bb2398c61fd65e",
+      "at": "2026-12-11T22:24:02.166Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:a4e196ce60e40f0166f9505060a93125",
+      "verdict": "open",
+      "contentHash": "27981da9a974639ed81b5a10dacee53c",
+      "at": "2026-12-11T22:24:02.166Z",
+      "note": "Batch ①: Abend-Container — die Zahl gehört dem Abend"
+    },
+    {
+      "workId": "work:a5f65a681b663c5d8499e00e61a71389",
+      "verdict": "confirm",
+      "span": [
+        10,
+        20
+      ],
+      "contentHash": "69147283b86409f713790625e693eb44",
+      "at": "2026-12-11T22:24:02.166Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:ab93cec45d8c44451cacdb28794b1664",
+      "verdict": "confirm",
+      "span": [
+        33,
+        85
+      ],
+      "contentHash": "1508a7dc844a82e0120df63e22a8c6aa",
+      "at": "2026-12-11T22:24:02.166Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:acf9400c9c0c998b30cba516287903cb",
+      "verdict": "confirm",
+      "span": [
+        5,
+        18
+      ],
+      "contentHash": "3eb9978955136f60e9ad9f591f34da85",
+      "at": "2026-12-11T22:24:02.166Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:afb8314df9e14a38051913b4e2646ecc",
+      "verdict": "open",
+      "contentHash": "9ca8a830d315c14b487155c48066975b",
+      "at": "2026-12-11T22:24:02.167Z",
+      "note": "Batch ①: Abend-Container — die Zahl gehört dem Abend"
+    },
+    {
+      "workId": "work:b04aa2b4221ee961e3a89835e4cc0cf2",
+      "verdict": "confirm",
+      "span": [
+        10,
+        29
+      ],
+      "contentHash": "d528dbf22f639d6dbf4936fa062dc197",
+      "at": "2026-12-11T22:24:02.167Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:b12658eb65d8e18cd1e457289ce3161b",
+      "verdict": "confirm",
+      "span": [
+        14,
+        75
+      ],
+      "contentHash": "538503712e9688570131d8d20190c237",
+      "at": "2026-12-11T22:24:02.167Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:bf1e68fb1c59821604a1cad3e8f38502",
+      "verdict": "confirm",
+      "span": [
+        30,
+        76
+      ],
+      "contentHash": "0e40e3d0a645368f0f1eda4368222b13",
+      "at": "2026-12-11T22:24:02.167Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:c048b4a2666fd91fbc00e8679157755a",
+      "verdict": "confirm",
+      "span": [
+        26,
+        45
+      ],
+      "contentHash": "0755dc806eb7bc26f44b838d54b9862a",
+      "at": "2026-12-11T22:24:02.167Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:c0def613d7e709dcd58d10aee5ba6eda",
+      "verdict": "confirm",
+      "span": [
+        20,
+        53
+      ],
+      "contentHash": "2391e4ae6988ea7c31ea7a042367b568",
+      "at": "2026-12-11T22:24:02.167Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:c42ec91cce9899bd56286e485a677cb0",
+      "verdict": "correct",
+      "span": [
+        25,
+        35
+      ],
+      "contentHash": "a0f98473e329c778df7d9e6a486510b1",
+      "at": "2026-12-11T22:24:02.167Z",
+      "note": "Batch ①: Inhaltsschätzung (Baseline-24)"
+    },
+    {
+      "workId": "work:c4d8e187d280a36d76d0191b03fa22aa",
+      "verdict": "confirm",
+      "span": [
+        5,
+        20
+      ],
+      "contentHash": "fe00f21392a52c34c672580999f6b2f4",
+      "at": "2026-12-11T22:24:02.167Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:c59a8d8049afa704020e6b08caa47a9f",
+      "verdict": "confirm",
+      "span": [
+        5,
+        18
+      ],
+      "contentHash": "8ad0b0c62321ff54e2b07d874eadde26",
+      "at": "2026-12-11T22:24:02.168Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:c74bc7033aa77a86c9487c8071f5c887",
+      "verdict": "confirm",
+      "span": [
+        11,
+        44
+      ],
+      "contentHash": "ef0efb1b3059ff143f7c231dde904b37",
+      "at": "2026-12-11T22:24:02.168Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:d01855372aa293819b3f4a6f7c64e8b0",
+      "verdict": "confirm",
+      "span": [
+        33,
+        79
+      ],
+      "contentHash": "1dfc1cf3c0b09ff06d0c5093916b1870",
+      "at": "2026-12-11T22:24:02.168Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:d1391bf2208a7c369aa071297f19fcc4",
+      "verdict": "confirm",
+      "span": [
+        10,
+        24
+      ],
+      "contentHash": "f9917d26d5836d1072ea12d7a144ab49",
+      "at": "2026-12-11T22:24:02.168Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:d3ded1c163e7b9f8d0386479c86e9d3d",
+      "verdict": "correct",
+      "span": [
+        20,
+        40
+      ],
+      "contentHash": "18f3f0ec131f500d02ef766a144b4460",
+      "at": "2026-12-11T22:24:02.168Z",
+      "note": "Batch ①: Inhaltsschätzung (Baseline-24)"
+    },
+    {
+      "workId": "work:db7ca131aa8059d9d728cbe50518cd57",
+      "verdict": "confirm",
+      "span": [
+        6,
+        60
+      ],
+      "contentHash": "0008272f98367816a3231599f6325e78",
+      "at": "2026-12-11T22:24:02.168Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:de1e11cbaf9dca78c89477a1290b7871",
+      "verdict": "confirm",
+      "span": [
+        26,
+        56
+      ],
+      "contentHash": "d94324f7b2778f4e953046794fddfeb7",
+      "at": "2026-12-11T22:24:02.168Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:e2ff97ea413d90123c40d2bac7e8085f",
+      "verdict": "confirm",
+      "span": [
+        30,
+        44
+      ],
+      "contentHash": "61aecad90dbf322cb59b61675453f429",
+      "at": "2026-12-11T22:24:02.168Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:f481afe63896778c6122bbd9f3784807",
+      "verdict": "open",
+      "contentHash": "3f4f5f9cc3bd7068886449806be4bb01",
+      "at": "2026-12-11T22:24:02.168Z",
+      "note": "Batch ①: Abend-Container — die Zahl gehört dem Abend"
+    },
+    {
+      "workId": "work:fdf9c3776ca17b33201ceca077206335",
+      "verdict": "correct",
+      "span": [
+        20,
+        40
+      ],
+      "contentHash": "f4c680cb1a31dd0b0dc41e0bf0f3af4f",
+      "at": "2026-12-11T22:24:02.168Z",
+      "note": "Batch ①: Inhaltsschätzung (Baseline-24)"
+    },
+    {
+      "workId": "work:ff5c1e31bf7e4050fb0df027f76f977a",
+      "verdict": "confirm",
+      "span": [
+        31,
+        85
+      ],
+      "contentHash": "6c7418441e65f443678afa885fa5eb71",
+      "at": "2026-12-11T22:24:02.169Z",
+      "note": "Batch ①: Peer-Spanne bestätigt"
+    }
+  ]
+}
