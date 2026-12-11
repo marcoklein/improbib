@@ -25,6 +25,11 @@ bun run src/review.ts --separate <a> <b>       # veto a pair as two different wo
 bun run src/review.ts --hubs                   # show top skill/mechanic/tag hubs by element count
 bun run src/review.ts --element <name-or-id>   # show full element details
 bun run src/review.ts --random <N>             # show N random works with content
+bun run src/review.ts --durations             # duration queue: works without a duration, ranked by review yield
+bun run src/review.ts --set-duration <work> <min> <max>   # bind a human duration span (binds, ADR-0023)
+bun run src/review.ts --confirm-duration <work>           # confirm the presented peer span (binds)
+bun run src/review.ts --open-duration <work>              # duration belongs to the evening — none is published (binds)
+bun run scripts/duration-bench.ts            # duration cascade benchmark: gold audit + leave-one-out vs the artifact
 bun test                   # run tests (bun:test)
 bun run gate               # run the ten quality gates, write output/run-report.json
 ```
@@ -73,6 +78,7 @@ The command exits non-zero when any gate fails. The report shape and numbers are
 - `src/publish/` is the published model: `build-works.ts` aggregates source elements into language-homogeneous works (canonical member, translation group, variant links) and `build-artifact.ts` joins them with normalized content
 - `src/publish/work-fit.ts` derives `kind` (format/game/exercise/collection/concept/audienceQuestion) and `roles` (warmup/show, strong/inferred) from tags and the page body; only playable kinds may carry roles (ADR-0016). It also owns the work's one duration and its `durationSource`, and its one player range with `playerCountSource` (ADR-0022)
 - `src/publish/duration-evidence.ts` decides whether a work's number is `stated` (a source sentence names it) or `inferred` (the model guessed it); only `stated` may drive strict time fitting
+- Duration cascade (ADR-0023): `src/publish/duration-peers.ts` fills works the source never timed from similar labelled works (median published as `inferred`, quartile spans stay for the queue), `src/publish/duration-overrides.ts` binds human verdicts — `correct`/`confirm` (span) or `open` (no duration, the evening owns it) — content-hash bound like the dedup overrides; `src/review.ts --durations` ranks the queue (stage-only formats first, then wide spans), and `scripts/duration-bench.ts` keeps the stated durations a frozen gold audit — never training material
 - `src/publish/player-count.ts` derives the work's one player range: a member's infobox range (`Anzahl Spieler: 4 bis 6`, deterministically parsed at scrape time) publishes as `stated`, the canonical extraction's `groupSize` as `inferred`, and a stated range always wins (ADR-0022)
 - `src/assemble.ts` writes `output/improbib.json` (schemaVersion 2: `elements` + `works` + `collections`)
 - The artifact ships the skill vocabulary as top-level `skills[]` (`id`, `de`, `en`, `definitionDe`, `definitionEn`), sourced from `src/normalize/skills.ts`

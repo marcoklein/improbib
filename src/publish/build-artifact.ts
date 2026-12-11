@@ -5,6 +5,8 @@ import type { SkillId } from "../normalize/skills";
 import { dropRedundantTips } from "../normalize/tip-redundancy";
 import type { ElementType } from "../scraping/shared/element-type";
 import type { PublishedVariation, PublishedWork } from "./build-works";
+import { decideDurations, loadDurationOverridesSync } from "./duration-overrides";
+import { estimatePeerDurations, MIN_NEIGHBOURS_PUBLISH, type PeerRow } from "./duration-peers";
 import { deriveDuration, type DurationProvenance, type DurationSource } from "./duration-evidence";
 import {
   derivePlayerCount,
@@ -407,6 +409,69 @@ export function buildPublishedArtifact(params: {
     works: params.works,
   });
 
+  // ── Duration cascade (ADR-0023) ────────────────────────────────────────
+  // Evidence first (workFits), human verdicts bind (duration-overrides),
+  // peers fill what the source never timed — and a published value always
+  // carries its source: `stated` stays source-backed, everything the
+  // cascade adds is honestly labelled `inferred`.
+  const durationPeerRows: PeerRow[] = params.works.map((work) => {
+    const fit = workFits.get(work.id);
+    const canonical =
+      elementById.get(work.canonicalElementId)
+      ?? elementById.get(work.memberIds[0] ?? "")
+      ?? null;
+    const normalized = canonical
+      ? normalizedById.get(canonical.identifier)?.normalized
+      : undefined;
+    const mechanicsTokens = [
+      ...new Set(
+        (normalized?.mechanics ?? [])
+          .map((mechanic) => `${mechanic.name} ${mechanic.originalName ?? ""}`)
+          .join(" ")
+          .toLowerCase()
+          .split(/[^\p{L}\p{N}]+/u)
+          .filter((token) => token.length >= 3),
+      ),
+    ];
+    return {
+      workId: work.id,
+      name: canonical?.name ?? work.id,
+      kind: fit?.kind ?? "concept",
+      translationId: work.translationId ?? null,
+      skills: normalized?.skills ?? [],
+      mechanicsTokens,
+      stepsCount: normalized?.howToPlay?.steps.length ?? 0,
+      difficulty: normalized?.practical?.difficulty ?? null,
+      usage: fit?.usage ?? [],
+      durationMinutes: fit?.duration?.minutes ?? null,
+    };
+  });
+  const peerEstimates = estimatePeerDurations(durationPeerRows);
+  const publishablePeers = new Map(
+    [...peerEstimates.entries()]
+      .filter(([, estimate]) => estimate.neighborCount >= MIN_NEIGHBOURS_PUBLISH)
+      .map(([workId, estimate]) => [workId, { minutes: estimate.minutes }]),
+  );
+  const durationDecisions = decideDurations({
+    overrides: loadDurationOverridesSync(),
+    fitDurations: new Map(
+      params.works.map((work) => [work.id, workFits.get(work.id)?.duration ?? null]),
+    ),
+    peerCandidates: publishablePeers,
+    contentHashes: new Map(
+      params.works.map((work) => {
+        const canonical = elementById.get(work.canonicalElementId);
+        const normalized = canonical
+          ? normalizedById.get(canonical.identifier)
+          : undefined;
+        return [work.id, normalized?.normalized.contentHash];
+      }),
+    ),
+  });
+  for (const detail of durationDecisions.stats.staleDetails) {
+    console.warn(`duration override skipped: ${detail}`);
+  }
+
   for (const element of params.elements) {
     const normalized = normalizedById.get(element.identifier);
     const work = workByMember.get(element.identifier);
@@ -451,7 +516,7 @@ export function buildPublishedArtifact(params: {
         .map((id) => elementById.get(id))
         .filter((element): element is ElementType => Boolean(element));
       const canonical = elementById.get(work.canonicalElementId);
-      const duration = workFits.get(work.id)?.duration ?? null;
+      const duration = durationDecisions.published.get(work.id) ?? null;
       const playerCount = workFits.get(work.id)?.playerCount ?? null;
 
       return {

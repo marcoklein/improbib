@@ -12,6 +12,19 @@ import {
   pendingMergeWorks,
   workMergesPath,
 } from "./normalize/work-merge-decisions";
+import {
+  PLAYABLE_PEER_KINDS,
+  estimatePeerDurations,
+  MIN_NEIGHBOURS_PUBLISH,
+  type PeerDuration,
+  type PeerRow,
+} from "./publish/duration-peers";
+import {
+  durationOverridesPath,
+  loadDurationOverridesSync,
+  writeDurationOverrides,
+  type DurationVerdict,
+} from "./publish/duration-overrides";
 
 function printUsage(): never {
   console.log("Usage: bun run src/review.ts <mode> [options]");
@@ -29,6 +42,11 @@ function printUsage(): never {
   console.log("  --reject <a> <b>       Reject a machine merge pair (element IDs)");
   console.log("  --add-match <a> <b>    Force a merge pair (element IDs)");
   console.log("  --add-variation <child> <parent>  Link a child page as a variation of a parent");
+  console.log("  --durations            Duration queue: works without a duration, ranked by yield");
+  console.log("                         (① stage formats: open or span? ② wide peer spans ③ thin neighbourhoods)");
+  console.log("  --set-duration <work> <min> <max>  Bind a human duration span in minutes");
+  console.log("  --confirm-duration <work>         Confirm the peer span exactly as presented");
+  console.log("  --open-duration <work>             Mark the duration as evening-bound — none is published");
   console.log();
   console.log("Options:");
   console.log("  --artifact-path <path>   Artifact path (default: output/improbib.json)");
@@ -38,6 +56,7 @@ function printUsage(): never {
   console.log("Merge overrides apply at assembly time: run `bun run assemble` after adding one.");
   console.log("Curated merges and separations bind (ADR-0020): commit and push work-merges.json");
   console.log("so the nightly chain respects them.");
+  console.log("Duration verdicts bind the same way (ADR-0023): commit duration-overrides.json.");
   process.exit(1);
 }
 
@@ -77,6 +96,7 @@ interface ArtifactElement {
     referencedElements?: { name: string }[];
     kind?: string;
     roles?: { id: string; confidence: string }[];
+    contentHash?: string;
   };
 }
 
@@ -613,6 +633,193 @@ function printDecisionNextSteps(): void {
 
 // ── Main ──
 
+// ── --durations: the duration review queue (ADR-0023) ────────────────────
+//
+// Ranks every playable work without a duration by review yield: stage
+// formats first (is the duration even the work's to have?), then wide
+// peer spans (the model says "no idea"), then thin neighbourhoods.
+
+interface DurationQueueEntry {
+  row: PeerRow;
+  estimate: PeerDuration | null;
+  rank: 1 | 2 | 3;
+  note: string;
+}
+
+function peerRowsFromArtifact(data: ReviewData): PeerRow[] {
+  const rows: PeerRow[] = [];
+  for (const work of data.works) {
+    const canonical =
+      data.elementById.get(work.canonicalElementId)
+      ?? data.elementById.get(work.memberIds[0] ?? "");
+    const normalized = canonical?.normalized;
+    if (!normalized) continue;
+    const mechanicsTokens = [
+      ...new Set(
+        (normalized.mechanics ?? [])
+          .join(" ")
+          .toLowerCase()
+          .split(/[^\p{L}\p{N}]+/u)
+          .filter((token) => token.length >= 3),
+      ),
+    ];
+    rows.push({
+      workId: work.id,
+      name: work.name,
+      kind: normalized.kind ?? "concept",
+      translationId: work.translationId ?? null,
+      skills: normalized.skills ?? [],
+      mechanicsTokens,
+      stepsCount: normalized.howToPlay?.steps.length ?? 0,
+      difficulty: normalized.practical?.difficulty ?? null,
+      usage: normalized.practical?.usage ?? [],
+      durationMinutes: work.durationMinutes,
+    });
+  }
+  return rows;
+}
+
+function buildDurationQueue(data: ReviewData): DurationQueueEntry[] {
+  const rows = peerRowsFromArtifact(data);
+  const estimates = estimatePeerDurations(rows);
+  const entries: DurationQueueEntry[] = [];
+
+  for (const row of rows) {
+    if (row.durationMinutes != null) continue;
+    if (!PLAYABLE_PEER_KINDS.has(row.kind) || row.stepsCount === 0) continue;
+    const estimate = estimates.get(row.workId) ?? null;
+
+    // ① A stage format (usage only "show") — the duration belongs to the
+    // evening, not the work. The first question is whether there should
+    // be a number at all.
+    if (
+      row.kind === "format"
+      && row.usage.length > 0
+      && !row.usage.includes("rehearsal")
+    ) {
+      entries.push({ row, estimate, rank: 1, note: "Bühnen-Format — offen oder Zahl?" });
+      continue;
+    }
+
+    // A span is "wide" when the neighbours genuinely disagree — an
+    // absolute width in minutes, not a share of the median: a 5–10′
+    // exercise cluster knows a lot, a 30–90′ format cluster knows little.
+    const width = estimate ? estimate.max - estimate.min : Number.POSITIVE_INFINITY;
+    const relativeWidth = estimate
+      ? width / Math.max(estimate.minutes, 1)
+      : Number.POSITIVE_INFINITY;
+    if (!estimate) {
+      entries.push({ row, estimate, rank: 3, note: "keine Nachbarschaft derselben Art" });
+    } else if (width > 20 || (width > 10 && relativeWidth > 1)) {
+      entries.push({ row, estimate, rank: 2, note: "breite Spanne — die Nachbarn sind sich uneins" });
+    } else if (estimate.neighborCount < MIN_NEIGHBOURS_PUBLISH) {
+      entries.push({ row, estimate, rank: 3, note: "dünne Nachbarschaft" });
+    } else if (estimate.neighborCount < 5) {
+      entries.push({ row, estimate, rank: 3, note: "wenige Nachbarn" });
+    }
+    // A dense, narrow neighbourhood publishes on its own — no verdict needed.
+  }
+
+  return entries.sort((a, b) => a.rank - b.rank);
+}
+
+function printDurationQueue(data: ReviewData, limit: number): void {
+  const rows = peerRowsFromArtifact(data);
+  const targets = rows.filter(
+    (row) =>
+      row.durationMinutes == null
+      && PLAYABLE_PEER_KINDS.has(row.kind)
+      && row.stepsCount > 0,
+  );
+  const entries = buildDurationQueue(data);
+  const count = (rank: number) => entries.filter((e) => e.rank === rank).length;
+  const autoPublish = targets.length - entries.length;
+  console.log(
+    `Dauer-Katalog: ${targets.length} spielbare Werke ohne Dauer · ${autoPublish} veröffentlicht die Peer-Schicht von selbst`,
+  );
+  console.log(
+    `Review-Queue: ${entries.length} Urteile (① Bühnen-Formate ${count(1)} · ② breite Spannen ${count(2)} · ③ dünn ${count(3)})`,
+  );
+  console.log("Bewertet wird gegen das Produktions-Artefakt; Urteile binden via duration-overrides.json.");
+  console.log();
+
+  const labels: Record<number, string> = {
+    1: "① Bühnen-Format — offen oder Zahl?",
+    2: "② breite Peer-Spanne",
+    3: "③ dünn / ohne Nachbarschaft",
+  };
+  let lastRank = 0;
+  for (const entry of entries.slice(0, limit)) {
+    if (entry.rank !== lastRank) {
+      console.log(labels[entry.rank]);
+      lastRank = entry.rank;
+    }
+    const span = entry.estimate
+      ? `${entry.estimate.minutes}′ [${entry.estimate.min}–${entry.estimate.max}′] (${entry.estimate.neighborCount})`
+      : "— keine Schätzung";
+    console.log(`  ${entry.row.name}  [${entry.row.kind}]`);
+    console.log(`    id: ${entry.row.workId} · Peers: ${span} · ${entry.note}`);
+    if (entry.estimate) {
+      const neighbours = entry.estimate.neighbors
+        .map((n) => `${n.name} ${n.minutes}′`)
+        .join(", ");
+      console.log(`    Nachbarn: ${neighbours}`);
+    }
+    console.log(
+      `    offen:   bun run src/review.ts --open-duration "${entry.row.name}"`,
+    );
+    console.log(
+      `    setzen:  bun run src/review.ts --set-duration "${entry.row.name}" <min> <max>`,
+    );
+  }
+  if (entries.length > limit) {
+    console.log(`… ${entries.length - limit} weitere (--limit ${entries.length}).`);
+  }
+}
+
+/**
+ * Writes a duration verdict into `duration-overrides.json`, bound to the
+ * canonical member's content hash. A stated duration is refused — the
+ * source wins, a verdict has nothing to say about it.
+ */
+async function addDurationVerdict(
+  data: ReviewData,
+  ref: string,
+  verdict: DurationVerdict,
+  span?: [number, number],
+): Promise<void> {
+  const work = findWork(data, ref);
+  if (!work) process.exit(1);
+  if (work.durationSource === "stated") {
+    console.error(
+      `"${work.name}" trägt eine stated-Dauer (${work.durationMinutes}′) — Quelle gewinnt immer, kein Urteil nötig.`,
+    );
+    process.exit(1);
+  }
+  const canonical =
+    data.elementById.get(work.canonicalElementId)
+    ?? data.elementById.get(work.memberIds[0] ?? "");
+  const contentHash = canonical?.normalized?.contentHash;
+
+  const overrides = loadDurationOverridesSync(durationOverridesPath());
+  const kept = overrides.filter((o) => o.workId !== work.id);
+  kept.push({
+    workId: work.id,
+    verdict,
+    span,
+    contentHash,
+    at: new Date().toISOString(),
+  });
+  await writeDurationOverrides(durationOverridesPath(), kept);
+
+  const effect =
+    verdict === "open"
+      ? "keine Dauer wird veröffentlicht"
+      : `Spanne ${span?.[0]}–${span?.[1]}′ → ca. ${Math.round(((span?.[0] ?? 0) + (span?.[1] ?? 0)) / 2)}′ ⌁ inferred`;
+  console.log(`Urteil gebunden: ${work.name} — ${effect}`);
+  console.log("Committe duration-overrides.json, damit die nächtliche Kette es respektiert.");
+}
+
 async function main() {
   const args = process.argv.slice(2);
 
@@ -665,6 +872,48 @@ async function main() {
       fromElementId: args[1],
       toElementId: args[2],
     });
+    return;
+  }
+
+  // ── Modes that write a duration verdict into duration-overrides.json (ADR-0023) ──
+
+  if (mode === "--durations") {
+    printDurationQueue(data, limit);
+    return;
+  }
+
+  if (mode === "--set-duration") {
+    const ref = args[1];
+    const min = Number(args[2]);
+    const max = Number(args[3]);
+    if (!ref || !Number.isFinite(min) || !Number.isFinite(max)) printUsage();
+    if (!(min > 0 && min <= max && max <= 240)) {
+      console.error(`Ungültige Spanne: ${args[2]}–${args[3]} Minuten (0 < min ≤ max ≤ 240).`);
+      process.exit(1);
+    }
+    await addDurationVerdict(data, ref, "correct", [min, max]);
+    return;
+  }
+
+  if (mode === "--open-duration") {
+    if (args.length < 2) printUsage();
+    await addDurationVerdict(data, args[1], "open");
+    return;
+  }
+
+  if (mode === "--confirm-duration") {
+    if (args.length < 2) printUsage();
+    const work = findWork(data, args[1]);
+    if (!work) process.exit(1);
+    const estimates = estimatePeerDurations(peerRowsFromArtifact(data));
+    const estimate = estimates.get(work.id);
+    if (!estimate) {
+      console.error(
+        `Für "${work.name}" gibt es keine Peer-Spanne zu bestätigen — nimm --set-duration.`,
+      );
+      process.exit(1);
+    }
+    await addDurationVerdict(data, args[1], "confirm", [estimate.min, estimate.max]);
     return;
   }
 
