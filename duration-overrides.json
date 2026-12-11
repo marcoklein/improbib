@@ -736,6 +736,589 @@
       "contentHash": "6c7418441e65f443678afa885fa5eb71",
       "at": "2026-12-11T22:24:02.169Z",
       "note": "Batch ①: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:015a0c188e529b381ae1021a5ffe1c0e",
+      "verdict": "confirm",
+      "span": [
+        33,
+        79
+      ],
+      "contentHash": "24cd20e39e1bd3e235ab3d9abe7faef4",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:02e162b65284b4d866a291ac12bbac5b",
+      "verdict": "confirm",
+      "span": [
+        6,
+        18
+      ],
+      "contentHash": "b2ea71919188737aaf87558f102e2ff1",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:04c678b05fd258fe0991d1063895a767",
+      "verdict": "correct",
+      "span": [
+        25,
+        40
+      ],
+      "contentHash": "410c6157cdc6ec811180b1e8967f9db4",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Inhaltsschätzung gegen weite Peers"
+    },
+    {
+      "workId": "work:05029f7e22b19ac49254fb8106eaa9ec",
+      "verdict": "confirm",
+      "span": [
+        20,
+        41
+      ],
+      "contentHash": "9fe0a43e85fe92cd1513152fde5bba53",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:0546e97456c6eb96f4bcd95ec0aae28b",
+      "verdict": "confirm",
+      "span": [
+        6,
+        24
+      ],
+      "contentHash": "aa3aec6c6287f3c525955a6bf97b89a7",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:0b134d63dc48d8f189c614500842f9c8",
+      "verdict": "correct",
+      "span": [
+        30,
+        45
+      ],
+      "contentHash": "b028b2eeab5ad111f4cef8fecb113d1c",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Inhaltsschätzung gegen weite Peers"
+    },
+    {
+      "workId": "work:0b7eb1a12d48d71f90f52f76f45c897a",
+      "verdict": "confirm",
+      "span": [
+        6,
+        25
+      ],
+      "contentHash": "15d1db24e1cdb70136d25f1b545f2ff5",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:0e152c7970d72b62748850121982a707",
+      "verdict": "confirm",
+      "span": [
+        6,
+        53
+      ],
+      "contentHash": "39766dbd70d78ac82d2e28ec7ee11c50",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:0f4544d14797e1e209aef395030ea085",
+      "verdict": "confirm",
+      "span": [
+        5,
+        25
+      ],
+      "contentHash": "688192bbb394d746a828dfe25eeaab7f",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:130286906fdaf218c5ff3c93a2b46f4b",
+      "verdict": "confirm",
+      "span": [
+        6,
+        20
+      ],
+      "contentHash": "9e3fd6d0cfcb4784fd5623a3a0bba744",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:18391ed1ba17876e02a233520591bbfd",
+      "verdict": "confirm",
+      "span": [
+        26,
+        79
+      ],
+      "contentHash": "eb77b67306afefe02fa4979a54636ae0",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:2389f381e9c0850b2fac1da636144a63",
+      "verdict": "confirm",
+      "span": [
+        23,
+        56
+      ],
+      "contentHash": "e0a094db11acafa621e187533f52a205",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:2692f14c424a33a3e6056ed8d09adfd7",
+      "verdict": "confirm",
+      "span": [
+        10,
+        51
+      ],
+      "contentHash": "288b4d91593f39d5a93b8c54334d3838",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:28f466d21fd16273beb1f56db18faa92",
+      "verdict": "confirm",
+      "span": [
+        15,
+        45
+      ],
+      "contentHash": "f3bfbee92e30f416a6e68cddb07c37ee",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:2a8d4cdbcf8bff7dc3c972b976e3745a",
+      "verdict": "confirm",
+      "span": [
+        10,
+        33
+      ],
+      "contentHash": "c1cf73031596e8de8336aa3df2b7f62f",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:3734fd4f1908f11bfc9684a2cf9bf774",
+      "verdict": "confirm",
+      "span": [
+        13,
+        53
+      ],
+      "contentHash": "e6e5a1d9d56d36a68a9706519852ed2e",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:37b0c0cd4b1fd01b351bb003fa19f1e6",
+      "verdict": "confirm",
+      "span": [
+        21,
+        60
+      ],
+      "contentHash": "a033d7f17eca32c2e75ac20401023682",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:3f261f3c502c496b634b9c579b0acb03",
+      "verdict": "confirm",
+      "span": [
+        5,
+        18
+      ],
+      "contentHash": "8175bf60e5ad1e814d92c8b2d71cedf1",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:436fe60920f40372c85a91d6aa7dcf89",
+      "verdict": "confirm",
+      "span": [
+        5,
+        18
+      ],
+      "contentHash": "bce12517385034bd4996e712ec78c07d",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:43c484406bc5e74fe16ee06684878c98",
+      "verdict": "confirm",
+      "span": [
+        25,
+        55
+      ],
+      "contentHash": "7a82fca274cd77f4cdf67ef14b2f43f4",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:4490141f6f0f9aae66d27f97b7d6adbc",
+      "verdict": "confirm",
+      "span": [
+        6,
+        20
+      ],
+      "contentHash": "e12f8f53c254b6a7264f21f043c43444",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:47c7ae2065d7c4fb8c344d9bc9e20376",
+      "verdict": "confirm",
+      "span": [
+        10,
+        28
+      ],
+      "contentHash": "576a3ff4e2e6a5e0bdcd632ec425fe6b",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:5167950d459b352f6ed9f699eff99be1",
+      "verdict": "confirm",
+      "span": [
+        13,
+        41
+      ],
+      "contentHash": "7a4f60cacc159b751b4b4c467b0c39cc",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:5482619c0ce32ab6b892d998fe5bb6fa",
+      "verdict": "confirm",
+      "span": [
+        5,
+        20
+      ],
+      "contentHash": "af9791b8e38c6b0f3a3a6cb83b1badc0",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:58f104a887a9f79888c838b02ba650c4",
+      "verdict": "confirm",
+      "span": [
+        13,
+        79
+      ],
+      "contentHash": "5ff5ffdb21a3afb2b3fa614f3a1620a2",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:5c3ac1e2e8c5538f24b391729806bbd6",
+      "verdict": "confirm",
+      "span": [
+        5,
+        18
+      ],
+      "contentHash": "d2cffa554d2e2a498ce800fb5be1014a",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:610796201543e0fb2d4d61eb1f72d4e3",
+      "verdict": "confirm",
+      "span": [
+        25,
+        55
+      ],
+      "contentHash": "13cb05169ba90f1278ef7ace4c5d8dbb",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:655b595201de5b8f55cf8ed2237be03b",
+      "verdict": "correct",
+      "span": [
+        25,
+        35
+      ],
+      "contentHash": "920a33b2ee683181971c3dc422d7dd21",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Inhaltsschätzung gegen weite Peers"
+    },
+    {
+      "workId": "work:69cc3074fb772f8f33fd221e09c5e0e7",
+      "verdict": "confirm",
+      "span": [
+        33,
+        79
+      ],
+      "contentHash": "7f478545ba701caf613265a046c9d795",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:7d0e7a0bdd01baa3cd40b38633a1f033",
+      "verdict": "confirm",
+      "span": [
+        13,
+        38
+      ],
+      "contentHash": "cecf0c2c69f4158cd1c97bc525311302",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:7ed204fd3c5f3968433486af7aa9dec8",
+      "verdict": "confirm",
+      "span": [
+        6,
+        20
+      ],
+      "contentHash": "ae0a2574fba2595c0325e8e30574fe8c",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:7f5253a1a2a8c0e9fd25c1b2fbc6a4ef",
+      "verdict": "correct",
+      "span": [
+        20,
+        30
+      ],
+      "contentHash": "f4f319349db7212189e7616173c01f5d",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Inhaltsschätzung gegen weite Peers"
+    },
+    {
+      "workId": "work:80ce0df1e5618bfe7bbc6cd33f9e9ac7",
+      "verdict": "confirm",
+      "span": [
+        6,
+        20
+      ],
+      "contentHash": "bff5a0307f4929f927191552f35abab0",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:8457d1e1d3b994c404542339f720e18d",
+      "verdict": "correct",
+      "span": [
+        30,
+        45
+      ],
+      "contentHash": "d60cfcac79ecaa33d3b4af521cae85d1",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Inhaltsschätzung gegen weite Peers"
+    },
+    {
+      "workId": "work:90a711b8f0eafe1c1793c8ab9f143bd5",
+      "verdict": "confirm",
+      "span": [
+        34,
+        85
+      ],
+      "contentHash": "6ebd199a55f39542bb8a653f691aec47",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:940e0358d9ff376c187a5979896a66d2",
+      "verdict": "confirm",
+      "span": [
+        11,
+        44
+      ],
+      "contentHash": "30bf8965672f8c92ba43b59c5a1c9132",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:9c8c172d5fe8811ef862923556a1b1b3",
+      "verdict": "confirm",
+      "span": [
+        10,
+        30
+      ],
+      "contentHash": "d9e4cf0707e779601557aa1c9e75ce5a",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:9ccc8bc60e5cf651dfe7861b79288aa1",
+      "verdict": "confirm",
+      "span": [
+        36,
+        68
+      ],
+      "contentHash": "9cf9ba695df9004c28d47a45fd6e5ea1",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:a28d2ff3dca58f6acf314dc898fc7a49",
+      "verdict": "confirm",
+      "span": [
+        25,
+        56
+      ],
+      "contentHash": "b46b18a7a75d15299cb387f3a1665248",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:a2c0a61c8250fcaf9a12a1a67d193365",
+      "verdict": "confirm",
+      "span": [
+        13,
+        68
+      ],
+      "contentHash": "0c4e7d7e3b647c517814d6a80a01c2f9",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:a370703479463c261be5a14837b9938e",
+      "verdict": "confirm",
+      "span": [
+        13,
+        64
+      ],
+      "contentHash": "bdb77566ff23991ac6c4c2c84a0d0552",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:ab5a8d60acda14410a103d4028a47f97",
+      "verdict": "confirm",
+      "span": [
+        21,
+        60
+      ],
+      "contentHash": "f8320549d2a543a06e8d7de80898863f",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:aee910c0a40eba87e8fbb3901d062d2c",
+      "verdict": "confirm",
+      "span": [
+        10,
+        40
+      ],
+      "contentHash": "1d3ef6cef5871a6a053374d1fd660032",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:b15e97c72b9713c04638d3e22761f248",
+      "verdict": "confirm",
+      "span": [
+        20,
+        53
+      ],
+      "contentHash": "1cbbb5db769c399b2d2d0b3d1de8e71b",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:b96126388d980e6a552586fa5608702b",
+      "verdict": "confirm",
+      "span": [
+        6,
+        18
+      ],
+      "contentHash": "080720acf4c35804950c5d95c5c2182c",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:c10eed6e6706865282db98ee8f6e0dd5",
+      "verdict": "confirm",
+      "span": [
+        6,
+        18
+      ],
+      "contentHash": "252f699b049fed4040f36561f0a5d524",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:c2d1fb4145e1218e16dbde551b5883cc",
+      "verdict": "confirm",
+      "span": [
+        31,
+        90
+      ],
+      "contentHash": "11887b95df9c7bf791fd2a471fc447d5",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:db856ef55526f179cc6546c51a929011",
+      "verdict": "confirm",
+      "span": [
+        31,
+        64
+      ],
+      "contentHash": "b9d1a2bf1aacf4a264d230589e78e356",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:de4aa619001e5d818f93e02c90f64452",
+      "verdict": "confirm",
+      "span": [
+        5,
+        43
+      ],
+      "contentHash": "54d7789676c43aabc01c387a982f4484",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:e1b017d1aa1277a1871c504d44d876e0",
+      "verdict": "confirm",
+      "span": [
+        10,
+        50
+      ],
+      "contentHash": "24a1a646b499b8711a4b3fe8130d3a01",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:f5d3e829be79169a68d216cef1dd4842",
+      "verdict": "confirm",
+      "span": [
+        5,
+        33
+      ],
+      "contentHash": "ec119c8be26d910ee5daac0de92261e6",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:f5d848615892bc60331fd3e6969356aa",
+      "verdict": "confirm",
+      "span": [
+        45,
+        90
+      ],
+      "contentHash": "5ae27f129468b8a6d45bfb67b0165c8e",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
+    },
+    {
+      "workId": "work:f8db76899c4af6ec3473b4e92c173d87",
+      "verdict": "confirm",
+      "span": [
+        7,
+        53
+      ],
+      "contentHash": "63f60c876563c9630c55f7c743edbde6",
+      "at": "2026-12-11T22:47:39.128Z",
+      "note": "Batch ②: Peer-Spanne bestätigt"
     }
   ]
 }
